@@ -4,19 +4,27 @@ Copyright 2026 parthur2
 本产品按 Apache License, Version 2.0 授权，许可全文见仓库根目录的 LICENSE 文件。
 
 【本项目自有代码】下列路径为本项目自有代码，按上述许可授权：
-- src/                 Agent 引擎与运行时（C++20）
-- webui/src/           前端（React 18 / Vite 6）
-- external/ripgrep/    内容检索胶水层（crate 名 memoc_grep）—— 本项目自研，
-                       不是 ripgrep 上游源码；它经 crates.io 依赖 ripgrep 生态 crate
-- external/computeruse/ 桌面自动化引擎（与 https://github.com/parthur2/computeruse
-                       同源；该独立仓按 Apache-2.0 发布）
+- src/（不含 src/utils/third_party/）  Agent 引擎与运行时（C++20）
+- webui/src/                          前端（React 18 / Vite 6）
+- external/ripgrep/                   内容检索胶水层（crate 名 memoc_grep）—— 本项目自研，
+                                      不是 ripgrep 上游源码；它经 crates.io 依赖 ripgrep 生态 crate
+- external/computeruse/                桌面自动化引擎（与 https://github.com/parthur2/computeruse
+                                      同源；该独立仓按 Apache-2.0 发布）
 
 【第三方组件】下列组件的著作权归各自作者所有，按其各自的许可条款使用。
 本 NOTICE 仅作归属说明，不修改任何第三方组件自身的许可：
-- ripgrep 生态 crate（grep-searcher / grep-regex / grep-matcher / ignore / globset /
-  encoding_rs / chardetng / fancy-regex 等，crates.io 依赖）：MIT OR Apache-2.0
+- src/utils/third_party/ftxui/         FTXUI —— MIT License，Copyright (c) 2019 Arthur
+                                      Sonzogni（许可证原文随该目录保留）
+- src/utils/third_party/sqlite3/       SQLite 3.53.4 amalgamation —— 公有领域（public domain），
+                                      作者放弃对本源码的版权主张
+- ripgrep 生态 crate（grep-searcher / grep-regex / grep-matcher / ignore / globset）：
+                                      Unlicense OR MIT
+- encoding_rs                          (Apache-2.0 OR MIT) AND BSD-3-Clause
+- chardetng                            Apache-2.0 OR MIT
+- fancy-regex / tokio / enigo / portable-pty / tokio-tungstenite：MIT
+- serde / serde_json / thiserror / ort / image / reqwest / md-5 / chrono / base64 /
+  futures-util / windows：MIT OR Apache-2.0
 - Chromium Embedded Framework（CEF，构建期下载，不入库）：BSD 风格许可
 - ONNX Runtime（构建期下载，不入库）：MIT
 - PP-OCRv3 OCR 模型（构建期下载，不入库）：Apache-2.0
 - 前端 npm 依赖（webui/package.json）：各包自身的许可（多为 MIT），随 npm 包分发
-- SQLite：公有领域（public domain）
