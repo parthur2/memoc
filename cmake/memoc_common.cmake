@@ -29,13 +29,13 @@ set(MEMC_SHIM_DIR "${CMAKE_BINARY_DIR}/shim")
 # 🔴 复制时机 = **configure 期 file(COPY_FILE)**（不是 build 期 add_custom_command）。
 #
 #   现实现：configure 期无条件 COPY_FILE(... ONLY_IF_DIFFERENT)。本仓库两个构建入口
-#   （scripts/build.ps1、tmp/p1_build.py）**每次都会先跑 cmake -S -B**，所以复制必然发生。
+#   （scripts/build.ps1）**每次都会先跑 cmake -S -B**，所以复制必然发生。
 #   `memo_shim` 保留为**空 custom target**（见下方 add_custom_target），
 #   让 agent_apply_flags() 里的 add_dependencies(${tgt} memo_shim) 继续成立。
 #
 #   ⚠️ 已知边界：单独跑 `cmake --build`（不先 configure）**不会**刷新 shim。
 #      改过 src/agent/** 或 src/utils/support/** 的头文件后，请走 scripts/build.ps1
-#      或 tmp/p1_build.py（两者都会先 configure），不要绕过它们直接 cmake --build。
+#      （它会先 configure），不要绕过它们直接 cmake --build。
 file(MAKE_DIRECTORY
     "${MEMC_SHIM_DIR}/support/include/support")
 function(memo_shim_copy _src _dst_rel)

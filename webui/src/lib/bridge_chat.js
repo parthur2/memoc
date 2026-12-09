@@ -62,7 +62,7 @@ function _settleSessionDone(sid, msg) {
   return true
 }
 /**
- * chat_start 第 3 参（原空串位）的可选载荷 —— 纯函数，便于单测（见 webui/selftest-settings.mjs）。
+ * chat_start 第 3 参（原空串位）的可选载荷 —— 纯函数，便于单测。
  * 🔴 不能把「没选」也编码成 `{"model_id":""}`：那与「显式回到默认」在 C++ 侧不可区分
  *    （见 src/midware/bridge_dispatch.cpp 的 handleChatStart 注释）。
  */

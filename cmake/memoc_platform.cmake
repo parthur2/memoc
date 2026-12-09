@@ -10,7 +10,7 @@
 if(WIN32)
     set(CEF_DIR "$ENV{CEF_DIR_WIN}" CACHE PATH "CEF Windows 根目录")
     if(NOT CEF_DIR)
-        set(CEF_DIR "D:/ai/ai/memoc/cef_154.0.8037.58_windows64" CACHE PATH "" FORCE)
+        set(CEF_DIR "${CMAKE_SOURCE_DIR}/cef_154.0.8037.58_windows64" CACHE PATH "" FORCE)
     endif()
 elseif(APPLE)
     set(CEF_DIR "$ENV{CEF_DIR_MAC}" CACHE PATH "CEF macOS 根目录")

@@ -93,7 +93,7 @@ function useSelAgent(activeSessionId, subAgents) {
 
 // 切会话 ⇒ 拉待发队列 + 请后端看一眼队列（起哪条由后端决定）+ 对账接管；漏了 ⇒ 队列里那条没人跑。
 // 🔴 形参收整个 `state`（不拆成 activeSessionId）⇒ 函数体内的调用语句与抽取前**逐字相同**
-//    （selftest-queuesend.mjs 按源码字面量断言 `app.appChat.onRoundIdle(state.activeSessionId)`）。
+//    （按源码字面量断言 `app.appChat.onRoundIdle(state.activeSessionId)`）。
 function useSessionQueueSync(app, state) {
   const { appQueue } = app
   useEffect(() => {

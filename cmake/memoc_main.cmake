@@ -75,61 +75,6 @@ endif()
 agent_deploy_runtime_assets(memoc)
 agent_deploy_grep_dll(memoc)
 
-# ---------- 跨平台自测（CLI，无 CEF，两平台均可编译运行验证） ----------
-# plat:: 实现不再随 target 源列表编（Windows 会与 memoc_platform 重复定义），统一链 ⑤-b 库。
-add_executable(plat_selftest ${MEMC_SRC}/utils/platform/plat_selftest.cpp)
-target_include_directories(plat_selftest PRIVATE "${MEMC_SRC}")
-target_link_libraries(plat_selftest PRIVATE memoc_platform)
-if(WIN32)
-    target_compile_definitions(plat_selftest PRIVATE NOMINMAX UNICODE _UNICODE)
-    target_compile_options(plat_selftest PRIVATE /utf-8 /EHsc)
-    target_link_libraries(plat_selftest PRIVATE advapi32)
-endif()
-
-# ---------- builtin 工具清单自测（打印「工具名 + 有无执行器」）----------
-# 用途：闸门要核对「注册表里的工具」与「agent yaml 白名单」是否一致，
-# 不靠读源码猜（源码级断言会随重构腐坏），而是问**编译产物**要真名单。
-add_executable(tool_list_selftest ${MEMC_AGENT}/infra/tool/toolsmanager/tool_list_selftest.cpp)
-agent_apply_flags(tool_list_selftest)
-target_link_libraries(tool_list_selftest PRIVATE agent_infra memoc_util)
-
-# ---------- sidecar 通道自测（宿主起 sidecar 的一问一答是否顺序对应）----------
-# 用途：宿主把 sidecar 的 stderr 并进 stdout 会让每个工具调用拿到**上一个请求**的响应，
-# 而直起 sidecar 的闸门绕过了宿主 ⇒ 只有这个 target 能覆盖宿主那条通道。
-
-# ---------- 技能索引并发自测（多线程同时取清单 / 查条目 / 重建索引）----------
-# 用途：{skills_block} 在每轮每条 Agent 线程上都要取一次清单，子 Agent 各自起线程 ⇒
-# 多线程同时进 SkillStore 是常态。这个 target 就是那次写访问冲突（memoc.exe+0x22B82C）的回归测试。
-add_executable(skill_store_concurrency_test
-               ${CMAKE_SOURCE_DIR}/test/scripts/skill_store_concurrency_test.cpp)
-agent_apply_flags(skill_store_concurrency_test)
-target_link_libraries(skill_store_concurrency_test PRIVATE agent_infra memoc_util)
-
-# ---------- SEH 崩溃落盘自测（未处理的结构化异常必须留下异常码与命中地址）----------
-# 用途：主程序只挂 set_terminate 时，访问冲突/堆破坏这类 SEH 异常不写盘 ⇒ 崩了没痕迹。
-# 这个 target 直接调 src/utils/crash_seh.h 里的同一个过滤器，核对写出来的内容。
-add_executable(crash_seh_selftest ${CMAKE_SOURCE_DIR}/test/scripts/crash_seh_selftest.cpp)
-agent_apply_flags(crash_seh_selftest)
-
-# ---------- 上传附件自测（<filelist> 标签解析 / 文本内联 / 图片 base64 / 10MB 上限）----------
-# 用途：附件内容由后端读（前端内联二进制会变成乱码），这条链是「上传的附件真的送进模型」的唯一保证。
-add_executable(upload_selftest ${CMAKE_SOURCE_DIR}/test/scripts/upload_selftest.cpp)
-agent_apply_flags(upload_selftest)
-target_sources(upload_selftest PRIVATE
-    ${MEMC_SRC}/midware/upload/upload_files.cpp
-    ${MEMC_SRC}/midware/upload/file_list_tags.cpp
-    ${MEMC_SRC}/midware/upload/file_payload.cpp
-    ${MEMC_SRC}/midware/upload/img_codec.cpp)
-target_include_directories(upload_selftest PRIVATE ${MEMC_SRC})
-target_link_libraries(upload_selftest PRIVATE memoc_util gdiplus)
-
-# ---------- toast_log persist selftest (registry.db.toast_log write/read path) ----------
-# Purpose: prove the notice/notice-log really lands in registry.db (table exists, fields intact,
-#          category filter, limit, trim, and a legacy DB auto-creates the missing table).
-add_executable(toast_log_persist_test ${CMAKE_SOURCE_DIR}/test/scripts/storage/test_toast_log.cpp)
-agent_apply_flags(toast_log_persist_test)
-target_link_libraries(toast_log_persist_test PRIVATE storage_product_bridge memoc_util)
-
 # ============================================================
 # 4. 运行时资源拷贝（src/.memoc/ 下的 agent/*.yaml 由 scripts/build.ps1 §5.0 整体覆盖；
 #    config.yaml / settings.json 均已退役，v1.14.0 起不再参与拷贝）

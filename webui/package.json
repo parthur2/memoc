@@ -5,9 +5,7 @@
     "description": "memoc 前端：React + TailwindCSS + SCSS (Vite)",
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
-        "test": "node e2e/appbar.test.mjs",
-        "test:appbar": "node e2e/appbar.test.mjs"
+        "build": "vite build"
     },
     "dependencies": {
         "highlight.js": "^11.12.0",

@@ -7,7 +7,7 @@ namespace midware {
 
 // Origin 白名单：缺失 / "null" / "file://"（桌面端 UI 从 file:// 载入）/ 回环 http:<ownPort>。
 // 🔴 file:// 必须放行：Chromium 对 file:// 页面的 WS 握手发的是 Origin: file://（不是 "null"），
-//    不放行 ⇒ 服务端 403 ⇒ 前端永远连不上（实测，见 test/scripts/verify_ws_multi_session.py）。
+//    不放行 ⇒ 服务端 403 ⇒ 前端永远连不上。
 bool originAllowed(const std::string& origin, int ownPort);
 
 // 进程级握手令牌（WS 主通道用）：随机 32 位十六进制串，每次进程启动重新生成。

@@ -57,7 +57,6 @@ src/
 webui/         前端工程（Vite）
 cmake/         CMake 构建段（按职责拆分）
 external/      第三方源码（ripgrep → 内容检索引擎）
-test/          测试脚本与闸门
 scripts/       构建 / 部署 / 校验脚本
 ```
 

@@ -154,7 +154,6 @@ powershell ... -File scripts\build_web.ps1 -SkipWeb                             
 > ```
 >
 > 另：**exe 只承载 C++**。改前端（`webui/src`）不会动 exe，动的是 `build\<config>\dist\`（每次 buildall 都刷新）。
-> 要同时验「C++ 与前端都是当次的」，跑 `test/scripts/verify_release_exe.py`（含 SHA256 核对 + 真跑起来验新键）。
 
 ### 交付必须「拷完即校验」
 
@@ -251,10 +250,8 @@ powershell ... -File scripts\build_web.ps1 -SkipWeb                             
 
 🔴 **AppId 固定写死 = `memoc`**（= Inno 默认值，注册表键 `memoc_is1`）：显式写出来是为了**升级链稳定**
 —— 改 `AppName` 会让 Inno 把它当另一个产品 ⇒ 新旧两个版本并存两份。正式包与验证用的测试包靠
-`/DTestBuild` 区分（测试包 AppId=`memoc-test`、装到 `...\memoc-test`），否则验证脚本装正式包时会把
+`/DTestBuild` 区分（测试包 AppId=`memoc-test`、装到 `...\memoc-test`），否则安装流程会把
 本机已装的正式版**当旧版本卸载掉**。
-
-验证闸门 = `test/scripts/verify_installer.ps1`（编测试包 → 装 → 查包内容 → 真启动一次 → 卸载查残留，见 `test/index.md` 第三节）。
 
 ### 打包前的杀软闸门（Defender 误报）
 
@@ -340,10 +337,9 @@ vcpkg/CEF 这类外部依赖找不到而静默继续，事后表现为一片 `un
 交付目录 **1.6 GB**，大头是 `libcef.so` 1.4 GB（官方发行版带调试信息未 strip；实测
 `strip --strip-unneeded` 后 272 MB，与 Windows 的 `libcef.dll` 276 MB 相当）。
 当前脚本**不做** strip —— 要做得先把 strip 过的 `libcef.so` 拷到交付目录、跑一遍
-`test/scripts/linux_smoke.sh` 确认界面真渲染，再进脚本。
+确认界面真渲染，再进脚本。
 
-运行期要哪些系统库、最低发行版、显示环境与字体要求，见
-`doc/product/official/app/platform_support.md` §一 1.3（含一条装齐的 `apt` 命令与 `ldd` 自查法）。
+运行期要哪些系统库、最低发行版、显示环境与字体要求，含一条装齐的 `apt` 命令与 `ldd` 自查法。
 
 ### Linux 与 Windows 的差异（写代码时要照这个分叉）
 
@@ -373,5 +369,4 @@ cd build/linux/Release && ./memoc
 判定"界面真的渲染出来了"不能只看进程活着（空白窗也是活着）：按像素统计看 `unique_colors`
 （空白窗恒为 1 色、stddev≈0），或用 CDP 读页面真实状态（`http://127.0.0.1:9222/json/list` 拿
 `dist/index.html`、`root` 子节点数、`innerText`、未捕获异常）。
-永久测试脚本 = `test/scripts/linux_smoke.sh`（见 `test/index.md`）。
 

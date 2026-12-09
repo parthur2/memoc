@@ -29,7 +29,7 @@ agent_apply_flags(memoc_util)
 # ---- 模块⑤-a ws：WebSocket 传输协议（独立模块，零业务依赖）----
 # 落位 src/utils/ws/（与 support/ 平级）：2026-10-25 从 src/midware/http/ws/ 抽出。
 # 独立成库的理由：ws 是纯协议实现（RFC 6455 帧编解码 + 握手 + 事件信封 + 续传缓冲），
-#   不含任何业务/存储依赖 ⇒ ① 可单独编译、单独单测（test/scripts/ws_frame|ws_proto|ws_stream）；
+#   不含任何业务/存储依赖 ⇒ ① 可单独编译、单独单测；
 #   ② 边界闸门 G4「ws 不得 include storage/agent/midware」有可执行载体；
 #   ③ midware 只保留「接洽层」（http_events*：upgrade + 帧收发 + sid 订阅）。
 # ⚠️ 本库与 SRC_CORE 的 GLOB 互斥：Windows 侧 SRC_CORE 扫 src/utils/*.cpp 会把这里扫进去，

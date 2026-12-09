@@ -2,9 +2,7 @@
 # 策略：排除编译产物、日志、临时文件、第三方依赖、前端构建产物
 # 最后更新：2026-10-08
 
-# ====================
 # C/C++ 编译产物
-# ====================
 *.obj
 *.exe
 *.pdb
@@ -33,9 +31,7 @@
 *.iws
 *.ipch
 
-# ====================
 # VS / VC++ 工程
-# ====================
 .vs/
 .vscode/
 [Bb]in/
@@ -49,9 +45,7 @@ ARM/
 ARM64/
 *.VC.db
 
-# ====================
 # 日志与运行时跟踪（额外显式列项，避免被通配遗漏）
-# ====================
 build/node_log.txt
 warn.log
 llm_*.log
@@ -60,9 +54,7 @@ llm_*.jsonl
 agent_cli_result.json
 _e2e_reports/
 
-# ====================
 # 临时 / 杂项
-# ====================
 1125
 *.bak
 *.swp
@@ -76,9 +68,7 @@ Thumbs.db
 .commit-msg.tmp
 .commit-*.md
 
-# ====================
 # 临时目录
-# ====================
 # tmp/ 整体忽略，但放行 p1_build.py —— 它是 test/scripts/* 各测试工程的
 # 唯一构建驱动（test_memoc.ps1 / test_storage.ps1 / 各套件 CMakeLists 都引用它），
 # 不入库则新克隆无法构建任何测试工程。
@@ -87,21 +77,17 @@ tmp/*
 build-tmp/
 out/
 
-# ====================
 # 本地目录：不入库（2026-10-09 按要求加入）
 #   doc/        —— 本地文档目录
 #   tmp/        —— 同上「临时目录」节
-#   .workbuddy/ —— AI 助手的工作记忆目录（memory/*.md），属本机状态，不入库
 # 注意：这几条对「已被 git 跟踪」的文件不生效，需要 git rm --cached 才生效
 #
 # 例外（2026-10-20）：doc/product/ 是「唯一产品文档」目录（agents.md 2.2），
 #   其 index.md 早已入库并索引各产品文档 —— 若产品文档本身不入库，
 #   索引会指向仓库里不存在的文件（clone 后断链）。故精确放行该目录，
 #   其下的 draft/（临时草稿）与 doc/ 其余内容（tmp/ mockups/ 一次性排查稿）仍不入库。
-# ====================
 doc/product/draft/
 # 例外（2026-12-05）：doc/flows/ 放流程动画（竖屏 HTML + 导出视频），用户要求入库。
-.workbuddy/
 
 # test/ 是**永久测试目录**（agents.md 1.1）：index.md 与 scripts/ 必须入库，
 # 只忽略运行期产物。
@@ -111,9 +97,7 @@ test/scripts/**/_run/
 test/scripts/**/_run_bench/
 test/scripts/**/__pycache__/
 
-# ====================
 # 构建输出（不进入仓库）
-# ====================
 build/
 build-cmake/
 build-*/
@@ -124,9 +108,7 @@ external/ripgrep/target/
 # Rust 侧车产物（external/computeruse 的 cargo target/ —— 源码与 Cargo.lock 入库）
 external/computeruse/target/
 
-# ====================
 # 第三方依赖（本地安装）
-# ====================
 cef_*_windows*/
 cef_*/
 node/
@@ -135,28 +117,22 @@ installer/Output/
 # vendor/ —— 本机工具链（PortableGit / python / node.zip），随机器走，不入库
 vendor/
 
-# ====================
 # 项目内嵌套的独立 git 仓库（独立项目/第三方库）
 # 这些目录自带 .git，目前未作为子模块处理 —— 不纳入本仓库
 # 待办：opencode / zcode 评估为 git submodule；
 #       src/agent/third_party/ftxui 应作为 git submodule（指向官方仓库）
-# ====================
 /opencode
 /zcode
 /src/agent/third_party/ftxui/
 
-# ====================
 # Node / npm
-# ====================
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 package-lock.json.bak
 
-# ====================
 # 前端（webui）
-# ====================
 webui/node_modules/
 webui/dist/
 webui/.vite/
@@ -167,9 +143,7 @@ webui/.next/
 webui/.nuxt/
 webui/.parcel-cache/
 
-# ====================
 # Python 测试脚本
-# ====================
 __pycache__/
 *.pyc
 *.pyo
@@ -179,9 +153,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# ====================
 # CMake / Ninja
-# ====================
 CMakeCache.txt
 CMakeFiles/
 CMakeScripts/
@@ -194,9 +166,7 @@ build.ninja
 .ninja_deps
 .ninja_log
 
-# ====================
 # 用户敏感 / 本地配置
-# ====================
 *.local.yaml
 *.local.json
 *.local.ini
@@ -206,11 +176,9 @@ build.ninja
 *.pfx
 *.p12
 
-# ====================
 # _test/ 历史残留：2026-10-08 清理后保留白名单(agent_loop_registry / make_test_settings.py /
 # test_settings.json / verify_cancel_inflight.py / verify_history_persist.py)
 # 下文以具体文件名 deny,再用 !_test/ 重新放行 _test 这一层目录
-# ====================
 _test/work
 _test/work2
 _test/work3
@@ -319,22 +287,18 @@ _test/vmulti_check.txt
 _test/write_xml_probe.txt
 _test/xml_check.txt
 
-# ====================
 # _test/ 运行期产物（构建日志 / 运行库 / 临时转储）
 #   —— 源码（*.cpp / CMakeLists.txt / *.py / build.ps1）与报告（*.md）照常入库
-# ====================
 _test/*/_logs/
 _test/*/_run/
 _test/*/evidence/
 _test/p0_log/*.txt
 _test/wsb_verify/*.txt
 
-# ====================
 # 显式白名单：源码、构建脚本、文档、配置真源
 # （git 默认会忽略空目录；下面的"!"用来保证文件不被误排除）
 # 注：test/ 已于 2026-10-09 改为忽略，故移除 !test/；
 #     scripts/ 同日恢复入库，故恢复 !scripts/
-# ====================
 !src/
 !_test/
 !scripts/
@@ -356,24 +320,20 @@ _test/storage/_run_bench/
 tmp/storage_*.ps1
 tmp/storage_ns_*.ps1
 
-# ====================
 # 末尾覆盖规则（必须放在最后）
 #   上面的白名单里 `!CMakeLists.txt` 无斜杠 → 全深度生效，会把被忽略目录里的
 #   CMakeLists.txt 重新放出来。这里按最终意图收口：
 #     · tmp/ 只放行 p1_build.py（测试构建驱动，必须入库）
 #     · tmp/ 与 webui/tmp/ 的其余内容（含 CMakeLists.txt）继续忽略
-# ====================
 tmp/*
 !tmp/p1_build.py
 webui/tmp/*
 _worksets/
 
-# ====================
 # Ubuntu 接入相关产物（2026-11-05）
 #   · shim/            CMake 在 CMAKE_BINARY_DIR 生成的 include 兼容 shim
 #   · .trae-*/         编辑器导出的分享包
 #   · *.db-shm/-wal    SQLite 运行期临时文件（test/scripts/**/evidence 下的库残留）
-# ====================
 /shim/
 .trae-html-share-packages/
 test/scripts/**/evidence/
@@ -381,13 +341,16 @@ test/scripts/**/evidence/
 *.db-wal
 
 
-# ====================
-# GitHub 发布版屏蔽规则（本次追加）
+# >>> GitHub 发布版屏蔽规则 BEGIN
 #   doc/       —— 全部产品文档与流程文档，不公开
 #   agents.md —— 内部开发规范，不公开
+#   test/     —— 永久测试目录（agents.md 1.1 要求入库）⇒ 公开仓不含
+#   tmp/      —— 本地构建临时目录
+#   webui/e2e/ + webui/selftest-*.mjs —— 前端测试脚本
+#   .githooks/ —— 内部提交钩子（引用 test/scripts 且写死本机路径）
 #   *.rar 等   —— 防止大体积压缩包误入
 #   *.db      —— 测试运行期数据库产物
-# ====================
+# <<< GitHub 发布版屏蔽规则 END
 doc/
 agents.md
 src/agent/AGENTS.md
@@ -397,3 +360,8 @@ src/agent/AGENTS.md
 *.tar
 *.tar.gz
 *.db
+test/
+tmp/
+webui/e2e/
+webui/selftest-*.mjs
+.githooks/
