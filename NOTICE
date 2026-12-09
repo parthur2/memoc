@@ -13,8 +13,6 @@ Copyright 2026 parthur2
 
 【第三方组件】下列组件的著作权归各自作者所有，按其各自的许可条款使用。
 本 NOTICE 仅作归属说明，不修改任何第三方组件自身的许可：
-- src/utils/third_party/ftxui/         FTXUI —— MIT License，Copyright (c) 2019 Arthur
-                                      Sonzogni（许可证原文随该目录保留）
 - src/utils/third_party/sqlite3/       SQLite 3.53.4 amalgamation —— 公有领域（public domain），
                                       作者放弃对本源码的版权主张
 - ripgrep 生态 crate（grep-searcher / grep-regex / grep-matcher / ignore / globset）：
@@ -27,4 +25,5 @@ Copyright 2026 parthur2
 - Chromium Embedded Framework（CEF，构建期下载，不入库）：BSD 风格许可
 - ONNX Runtime（构建期下载，不入库）：MIT
 - PP-OCRv3 OCR 模型（构建期下载，不入库）：Apache-2.0
-- 前端 npm 依赖（webui/package.json）：各包自身的许可（多为 MIT），随 npm 包分发
+- 前端 npm 依赖（webui/package-lock.json）：以 MIT 为主，另含 ISC / BSD-3-Clause /
+  Apache-2.0 / Unlicense 等，逐条见 package-lock.json 的 license 字段

@@ -219,6 +219,6 @@ C++20 / CEF(Chromium 154) / React 18 / Vite 6 / TailwindCSS / SCSS / SQLite / We
 - 许可全文：[`LICENSE`](LICENSE)（Apache-2.0 官方原文）
 - 第三方归属：[`NOTICE`](NOTICE)
 - 边界：本仓自有代码（`src/`（不含 `src/utils/third_party/`）、`webui/src/`、`external/`）
-  适用 Apache-2.0；vendored 的 FTXUI（MIT）与 SQLite（public domain），以及 CEF、
-  ONNX Runtime、PP-OCRv3 OCR 模型、crates.io / npm 依赖等第三方组件**各自适用其原许可**
+  适用 Apache-2.0；vendored 的 SQLite（public domain），以及 CEF、ONNX Runtime、
+  PP-OCRv3 OCR 模型、crates.io / npm 依赖等第三方组件**各自适用其原许可**
   （构建期下载与包管理器安装的组件不入库，清单见 `NOTICE`）
