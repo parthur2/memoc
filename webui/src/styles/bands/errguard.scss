@@ -1,0 +1,52 @@
+// bands/errguard —— 错误边界的兜底面板（.err-guard*）：区域出错时显示摘要 + 两个出口按钮。
+// 全局样式（不在 .z-shell 内）—— 根级边界也用它；颜色全走 zone/tokens.scss 的变量（明暗两族自动跟随）。
+@mixin errguard {
+.err-guard {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:18px;
+  text-align:center;
+  color:var(--ink-2);
+  font-size:12px;
+  background:var(--panel-alt);
+  border:1px solid var(--danger-line);
+  border-radius:var(--r-md)
+}
+.err-guard-t {
+  color:var(--danger);
+  font-size:13px;
+  font-weight:600
+}
+.err-guard-m {
+  max-width:520px;
+  color:var(--ink-3);
+  font-family:var(--mono);
+  font-size:11px;
+  line-height:1.5;
+  word-break:break-all
+}
+.err-guard-a {
+  display:flex;
+  gap:8px
+}
+.err-guard-a button {
+  padding:4px 12px;
+  font-size:12px;
+  color:var(--ink-1);
+  background:var(--raised);
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-sm);
+  cursor:pointer
+}
+.err-guard-a button:hover {
+  background:var(--hover-2)
+}
+.err-guard-full {
+  height:100%;
+  border:0;
+  border-radius:0
+}
+}

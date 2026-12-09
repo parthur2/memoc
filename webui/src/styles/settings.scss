@@ -1,0 +1,528 @@
+// settings.scss — 设置对话框（components/settings/**）的样式
+// ============================================================
+// 类名沿用 memochat 的 `sd-*` 命名（便于逐字搬它的 tsx），但**颜色一律走 memoc 的
+// CSS 变量**（变量清单见 styles/zone.scss 文件头）：--panel / --panel-alt / --panel-sunken /
+// --raised / --line / --line-soft / --line-strong / --ink-1..4 / --accent / --accent-ink /
+// --accent-soft / --accent-line / --accent-solid / --ok / --warn / --danger / --sh-2 …
+// 🔴 本文件**不出现 #rrggbb**（memochat 的 settings.css 全是硬编码，那是它的问题）。
+//
+// 结构：
+//   .sd-body      —— 对话框内两栏（左菜单 + 右内容），固定高度、内部各自滚动
+//   .sd-page      —— 右内容的通用骨架（滚动区 + 底部操作条）
+//   .sd-mm        —— 模型管理页自己的两栏（左供应商 + 右配置表单）
+
+// ===================== 对话框骨架 =====================
+.sd-body {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: min(560px, calc(100vh - 180px));
+  min-height: 320px;
+}
+
+.sd-menu {
+  width: 180px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px 8px 0;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.sd-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--ui);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.sd-menu-item:hover { background: var(--hover); color: var(--ink-1); }
+.sd-menu-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.sd-menu-child { padding-left: 22px; font-size: 12px; }
+.sd-menu-children { display: flex; flex-direction: column; gap: 2px; }
+.sd-menu-icon { width: 16px; text-align: center; font-size: 13px; }
+.sd-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sd-content { flex: 1; min-width: 0; display: flex; }
+
+// ===================== 右内容通用骨架 =====================
+.sd-page { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sd-page-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 2px 14px; }
+.sd-page-foot {
+  border-top: 1px solid var(--line-soft);
+  padding: 10px 0 2px 14px;
+  display: flex;
+  align-items: center;
+}
+
+// ===================== 通用零件 =====================
+.sd-section-title { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 12px 0 8px; }
+.sd-divider { height: 1px; background: var(--line); margin: 14px 0 10px; }
+
+.sd-form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.sd-form-field { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+.sd-form-field-2 { flex: 2; }
+.sd-form-field-end { flex: 0; display: flex; align-items: flex-end; }
+.sd-form-block { padding: 8px 10px; background: var(--panel-alt); border: 1px solid var(--line-soft); border-radius: var(--r-sm); }
+.sd-form-hint { font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+.sd-label { font-size: 11.5px; color: var(--ink-2); }
+
+.sd-input, .sd-select {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-alt);
+  color: var(--ink-1);
+  font-family: var(--ui);
+  font-size: 12.5px;
+  outline: none;
+}
+.sd-input:focus, .sd-select:focus {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.sd-input::placeholder { color: var(--ink-3); }
+.sd-input-mono { font-family: var(--mono); }
+.sd-input-mt { margin-top: 6px; }
+
+.sd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--ink-1);
+  font-family: var(--ui);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sd-btn:hover { background: var(--hover-2); }
+.sd-btn:disabled { opacity: .5; cursor: not-allowed; }
+.sd-btn-sm { padding: 5px 10px; font-size: 12px; }
+.sd-btn-primary { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; font-weight: 600; }
+.sd-btn-success { background: var(--ok-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; }
+.sd-btn-danger { background: var(--danger-solid); border-color: var(--danger-solid); color: #fff; font-weight: 600; }
+.sd-btn-outline { background: transparent; }
+
+.sd-ghost-btn {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--ui);
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.sd-ghost-btn:hover { background: var(--hover); color: var(--ink-1); }
+
+.sd-badge {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 11px;
+}
+.sd-mono { font-family: var(--mono); }
+
+// ===================== 模型管理页 =====================
+.sd-mm { display: flex; flex: 1; min-width: 0; gap: 0; }
+
+.sd-sidebar {
+  width: 200px;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  padding-right: 8px;
+}
+.sd-sidebar-title { font-size: 11.5px; font-weight: 600; color: var(--ink-2); padding: 2px 0 8px; }
+.sd-sidebar-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.sd-sidebar-empty { padding: 20px 10px; text-align: center; color: var(--ink-3); font-size: 12px; }
+.sd-sidebar-add { padding-top: 8px; border-top: 1px solid var(--line-soft); }
+.sd-add-btn {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--accent-line);
+  background: transparent;
+  color: var(--accent-ink);
+  font-family: var(--ui);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.sd-add-btn:hover { background: var(--accent-soft); }
+
+.sd-provider-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.sd-provider-item:hover { background: var(--hover); }
+.sd-provider-item.active { background: var(--accent-soft); border-color: var(--accent-line); }
+.sd-provider-icon {
+  width: 28px; height: 28px; flex-shrink: 0;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+}
+.sd-provider-info { flex: 1; min-width: 0; }
+.sd-provider-name { font-size: 12.5px; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-provider-count { font-size: 11px; color: var(--ink-3); }
+
+.sd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 14px; }
+.sd-main-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+
+.sd-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line-soft);
+}
+.sd-footer-left { display: flex; align-items: center; gap: 8px; }
+.sd-footer-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sd-footer-hint { font-size: 11px; color: var(--ink-3); }
+
+// ---- 页内提示条（「拉取模型 / 连接测试」的结果）----
+//
+// 位置固定在表单滚动区与底部操作条**之间**：这两个按钮一个在表单里、一个在页脚，
+// 结果必须两边都看得见；放进滚动区会在用户下滚时被滚出去。
+.sd-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--panel-alt);
+  color: var(--ink-2);
+}
+.sd-notice.err { background: var(--danger-soft); border-color: rgba(242, 98, 106, .38); }
+.sd-notice.ok  { background: var(--ok-soft);     border-color: rgba(62, 207, 122, .38); }
+.sd-notice-ic  { flex: none; line-height: 1.5; }
+.sd-notice-tx  { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sd-notice-tx b { font-weight: 600; color: var(--ink-1); word-break: break-word; }
+.sd-notice-deta { color: var(--ink-2); }
+.sd-notice-url {
+  color: var(--ink-3);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+.sd-notice-x {
+  flex: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 0 2px;
+}
+.sd-notice-x:hover { color: var(--ink-1); }
+
+// ---- 模板横幅 ----
+.sd-template-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+}
+.sd-template-banner-icon {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.sd-template-banner-name { font-size: 12.5px; color: var(--ink-1); font-weight: 600; }
+.sd-template-banner-desc { font-size: 11px; color: var(--ink-3); }
+.sd-template-banner .sd-ghost-btn { margin-left: auto; }
+
+// ---- 模型列表 ----
+.sd-model-header { display: flex; align-items: center; gap: 8px; }
+.sd-model-title { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.sd-model-actions { margin-left: auto; display: flex; gap: 6px; }
+
+.sd-model-list { display: flex; flex-direction: column; gap: 4px; }
+.sd-model-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--panel-alt);
+  cursor: pointer;
+}
+.sd-model-item:hover { background: var(--hover); }
+.sd-model-star { cursor: pointer; font-size: 16px; color: var(--ink-4); margin-right: 2px; }
+.sd-model-star.on { color: var(--warn); }
+.sd-checkbox {
+  width: 15px; height: 15px; flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--accent-ink);
+}
+.sd-checkbox.checked { background: var(--accent-soft); border-color: var(--accent-line); }
+.sd-model-info { flex: 1; min-width: 0; }
+.sd-model-name { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-1); }
+.sd-model-meta { display: flex; gap: 8px; font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.sd-type-tag {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+.sd-model-ops { display: flex; gap: 2px; flex-shrink: 0; }
+.sd-model-op {
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.sd-model-op:hover { background: var(--hover-2); color: var(--ink-1); }
+.sd-model-op-danger:hover { color: var(--danger); }
+.sd-model-empty { padding: 16px; text-align: center; font-size: 12px; color: var(--ink-3); }
+.sd-model-group-hint { font-size: 11px; color: var(--ink-3); padding: 4px 2px; }
+
+.sd-manual-add {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--panel-sunken);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+}
+.sd-manual-id { flex: 2; display: flex; flex-direction: column; gap: 4px; }
+.sd-manual-type { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+// ===================== 内嵌浮层（模板选择 / 编辑模型用 zone/overlays/Modal） =====================
+.sd-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--mask);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: var(--ui);
+  color: var(--ink-1);
+}
+.sd-modal {
+  width: 560px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-2);
+}
+.sd-modal-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sd-close {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.sd-close:hover { background: var(--hover-2); color: var(--ink-1); }
+.sd-modal-body { padding: 12px 14px; overflow-y: auto; }
+.sd-modal-desc { font-size: 11.5px; color: var(--ink-3); margin-bottom: 10px; }
+
+.sd-template-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sd-template-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--panel-alt);
+  cursor: pointer;
+}
+.sd-template-card:hover { background: var(--hover); border-color: var(--accent-line); }
+.sd-template-icon {
+  width: 32px; height: 32px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.sd-template-name { font-size: 12px; color: var(--ink-1); }
+.sd-template-desc { font-size: 10.5px; color: var(--ink-3); text-align: center; }
+
+// ===================== 编辑模型弹窗的能力开关 =====================
+// v4：能力开关四项已删（恒开/派生），sd-flag-grid 保留给「设为默认」等复用场景；
+// 上下文/最大输出新增 tag 快选行。
+.sd-flag { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+.sd-flag-locked { opacity: .55; cursor: not-allowed; }
+.sd-flag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+// v4：上下文窗口 / 最大输出的 tag 快选（点一下把数值写进输入框）
+.sd-tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.sd-tag {
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--ink-2);
+  background: var(--panel-alt);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+  &:hover { border-color: var(--accent-line); color: var(--ink-1); }
+}
+.sd-tag-on {
+  background: var(--accent-soft, rgba(59, 130, 246, .14));
+  border-color: var(--accent-line);
+  color: var(--accent, #3b82f6);
+  font-weight: 600;
+}
+
+// v4：模型类型徽章（MODEL_TYPE_BADGE.cls —— 视觉=多模态派生，无独立开关）
+.sd-type-tag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; line-height: 1.7; }
+.mt-text       { background: rgba(148, 163, 184, .16); color: #94a3b8; }
+.mt-reasoning  { background: rgba(168, 85, 247, .16);  color: #a855f7; }
+.mt-multimodal { background: rgba(59, 130, 246, .16);  color: #3b82f6; }
+.mt-code       { background: rgba(34, 197, 94, .16);   color: #22c55e; }
+.mt-embedding  { background: rgba(234, 179, 8, .16);   color: #eab308; }
+
+// ===================== 空状态 / 关于页 =====================.sd-empty { padding: 40px 16px; text-align: center; }
+.sd-empty-icon { font-size: 40px; margin-bottom: 12px; }
+.sd-empty-title { font-size: 15px; font-weight: 600; color: var(--ink-1); margin-bottom: 6px; }
+.sd-empty-desc { font-size: 13px; color: var(--ink-3); margin-bottom: 16px; }
+
+.sd-about-list { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sd-about-list li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+}
+.sd-about-k { flex-shrink: 0; width: 76px; font-size: 12px; color: var(--ink-3); }
+.sd-about-v { font-size: 12.5px; color: var(--ink-1); }
+.sd-about-gaps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sd-about-gaps li {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  padding: 7px 10px;
+  background: var(--warn-soft);
+  border-radius: var(--r-sm);
+}
+
+// ===================== 上下文页（compress.yaml 编辑 + 压缩测试台） =====================
+// .ctx-field     —— 一个带标签的表单块（textarea / input）
+// .ctx-stats    —— 压缩结果的一排统计数字
+// .ctx-pre      —— 原文展示（system / user / 摘要）
+// .ctx-det      —— 折叠区（details/summary）
+.ctx-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.ctx-field-lb { font-size: 11.5px; color: var(--ink-2); }
+.ctx-ta {
+  width: 100%;
+  min-height: 120px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-alt);
+  color: var(--ink-1);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+.ctx-ta-tall { min-height: 180px; }
+.ctx-ta:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ctx-ta:disabled { opacity: .5; cursor: not-allowed; }
+.ctx-inp { font-family: var(--ui); font-size: 12.5px; }
+
+.ctx-result { margin-top: 12px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.ctx-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ctx-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 76px;
+  padding: 6px 10px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+}
+.ctx-stat b { font-size: 13px; font-weight: 600; color: var(--ink-1); }
+.ctx-stat i { font-style: normal; font-size: 10.5px; color: var(--ink-3); }
+
+.ctx-pre {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px 10px;
+  background: var(--panel-sunken);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ctx-det { margin-top: 8px; }
+.ctx-det summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  padding: 5px 8px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+}
+.ctx-det summary:hover { color: var(--ink-1); }
+.ctx-det[open] summary { border-radius: var(--r-sm) var(--r-sm) 0 0; }
+.ctx-det .ctx-pre { margin-top: -1px; border-radius: 0 0 var(--r-sm) var(--r-sm); }

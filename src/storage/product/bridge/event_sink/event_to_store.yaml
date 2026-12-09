@@ -1,0 +1,276 @@
+# event_to_store.yaml —— StorageEvent → store.method 路由表(数据驱动,无 if-else)
+# 唯一真源。改路由只改这里,不要改 cpp。schema 见 doc/development。
+#
+# version: 路由表 schema 版本;不匹配时跳过整表加载。
+# 每条 StorageEventKind 是顶层 key(同名映射),其下字段:
+#   store: 目标 store 名(round / message / toolcall / oplog / session / subagent)
+#   method: store 上的方法名
+#   args: 参数路径数组,支持两种前缀:
+#     - ctx.<field>   取 ctx 的字段(project_id/conversation_id/round_id 等)
+#     - ev.<field>    取 StorageEvent 自己的字段(见 storage_event.h 定义)
+#
+# 采用 map-of-map-at-top-level 形式:避开了 -item 内 map 的 yaml 解析限制。
+# 若 event 找不到对应 mapping,Sink 写一条 oplog 警告,不丢事件。
+# 加载失败(missing/corrupt yaml)时 Sink 也能跑,所有事件都走 oplog 兜底。
+
+version: 1
+
+RoundEnvelope:
+  store: round
+  method: ensure
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.model_id
+    - ev.systemmsg
+    - ev.usermsg
+    - ev.subid
+    - ctx.message_id
+
+RoundLLMFinished:
+  store: round
+  method: updateLLM
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.systemmsg
+    - ev.usermsg
+    - ev.usage_tokens
+    - ev.performtk
+    - ev.subid
+
+# 整轮工具调用(完整内容)→ roundlist.toolcalls
+RoundToolCallsReported:
+  store: round
+  method: setToolCalls
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.round_toolcalls
+    - ev.subid
+
+# 整轮 section 协议块(归一 XML)→ roundlist.section
+RoundSectionReported:
+  store: round
+  method: setSection
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.round_section
+    - ev.subid
+
+# 整轮 token 用量明细(JSON)→ roundlist.usage
+# （模型上下文限制 / 本轮实际占用 / 工具占用 / 缓存信息；口径见 doc/product/official/app/round_usage.md）
+RoundUsageReported:
+  store: round
+  method: setUsage
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.round_usage
+    - ev.subid
+
+# 压缩后实际发给模型的上下文 → roundlist.compressed_ctx（没压 = 空串）
+RoundCompressedCtxReported:
+  store: round
+  method: setCompressedCtx
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.round_compressed_ctx
+    - ev.subid
+
+# 本轮错误信息 → roundlist.error（空串 = 本轮正常）
+# 🔴 只在**本轮异常**时发（LLM 调用失败 / 连续无完成信号 / guard 中断等）⇒ 正常轮不写这一列。
+RoundErrorReported:
+  store: round
+  method: setError
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.round_error
+    - ev.subid
+
+# 压缩标签行(roundlist.rtype=1)：内部机制压缩过一次 = 一行。
+# 🔴 与它所属的普通轮**同 convId/subid/round_no** ⇒ 靠 rtype=1 区分（model 层保证）。
+#    systemmsg/usermsg = 内部压缩那次 LLM 调用的请求原文；usage = 内部调用的用量 JSON
+#    （额外带 compress 统计段：压缩前上下文字节数 / 被压素材字节数 / 摘要字节数）。
+RoundCompressReported:
+  store: round
+  method: insertCompressRound
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.subid
+    - ctx.message_id
+    - ev.model_id
+    - ev.systemmsg
+    - ev.usermsg
+    - ev.round_compress_think
+    - ev.round_compress_content
+    - ev.round_usage
+    - ev.usage_tokens
+    - ev.performtk
+
+ReasoningDelta:
+  store: round
+  method: appendThink
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.text
+    - ev.subid
+
+ContentDelta:
+  store: round
+  method: appendContent
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.text
+    - ev.subid
+
+ToolCallReported:
+  store: toolcall
+  method: append
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ctx.message_id
+    - ev.subid
+    - ev.tc_spec
+
+ToolResultReported:
+  store: toolcall
+  method: append
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ctx.message_id
+    - ev.subid
+    - ev.tc_spec
+
+RoundFinished:
+  store: message
+  method: append
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.role
+    - ev.round_content
+    - ev.result_summary
+    - ev.model_id
+
+UserMessageReported:
+  store: message
+  method: append
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.conversation_id
+    - ctx.round_id
+    - ev.role
+    - ev.text
+    - ev.result_summary
+    - ev.model_id
+
+LogReported:
+  store: oplog
+  method: append
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.message_id
+    - ctx.round_id
+    - ev.log_level
+    - ev.log_msg
+
+SessionStatusChanged:
+  store: session
+  method: updateStatus
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ev.session_status
+
+TitleReported:
+  store: session
+  method: renameSession
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ev.title
+
+FileChangesReported:
+  store: message
+  method: setFileChanges
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.message_id
+    - ev.file_changes_xml
+
+TaskStepsReported:
+  store: message
+  method: setTaskSteps
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    - ctx.message_id
+    - ev.tasksteps_xml
+
+SubagentStarted:
+  store: subagent
+  method: create
+  args:
+    - ctx.project_id
+    - ctx.conversation_id
+    # 🔴 父消息归属：日志页「点消息 → 列该消息派生的子 Agent」按这列查。
+    - ctx.message_id
+    - ev.sub_agent_id
+    - ev.sub_modelid
+    - ev.sub_title
+    - ev.sub_message
+
+SubagentFinished:
+  store: subagent
+  method: setResult
+  args:
+    - ctx.project_id
+    - ev.sub_id
+    - ev.sub_summary
+    - ev.sub_result
+    - ev.sub_result_summary
+
+# 子 agent 运行状态变更（0=已创建 1=运行中 2=已完成 3=失败 4=已中断可恢复）
+SubagentStateChanged:
+  store: subagent
+  method: setState
+  args:
+    - ctx.project_id
+    - ev.sub_id
+    - ev.sub_runstatus
+    - ev.sub_errormsg
+
+# 子 agent 的文件改动清单（<changelist> XML 原文）
+SubagentFileChanges:
+  store: subagent
+  method: setFileChanges
+  args:
+    - ctx.project_id
+    - ev.sub_id
+    - ev.sub_file_changes

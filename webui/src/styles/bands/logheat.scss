@@ -1,0 +1,219 @@
+// bands/logheat —— Z2「日志」页的**方框区**（热力图语言：小圆角方块 + 填充深浅 = token 占用）。
+// 色阶 5 档用 color-mix 从主题色现算 ⇒ 亮/暗两套主题自动跟随，本文件不新增硬编码色值。
+
+@mixin logheat {
+/* ---- 右侧：上方框区 + 下方轮次详情 ---- */
+.lgb-all {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  height:100%
+}
+.lgb-top {
+  padding:12px 14px;
+  border-bottom:1px solid var(--line-soft);
+  flex:none
+}
+.lgb {
+  display:flex;
+  flex-direction:column;
+  gap:10px
+}
+.lgb-row {
+  display:flex;
+  align-items:flex-start;
+  gap:8px
+}
+.lgb-in {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  align-items:center;
+  min-width:0
+}
+/* ---- 单个方框（热力图小方块：15×15 + 圆角）---- */
+.lgb-cell {
+  position:relative;
+  display:flex;
+  align-items:center
+}
+.lgb-bx {
+  width:15px;
+  height:15px;
+  flex:none;
+  box-sizing:border-box;
+  border-radius:3px;
+  border:1px solid var(--line);
+  cursor:pointer
+}
+.lgb-bx:hover {
+  outline:1px solid var(--ink-2);
+  outline-offset:1px
+}
+.lgb-bx.main {
+  --bx-c:var(--danger-solid);
+  border-color:var(--danger-solid)
+}
+.lgb-bx.sub {
+  --bx-c:var(--accent-solid);
+  border-color:var(--accent-solid)
+}
+.lgb-bx.round {
+  --bx-c:var(--ok);
+  border-color:var(--ok)
+}
+/* 压缩标签行（roundlist.rtype=1）：**灰色**方框 —— 与主（红）/ 子（蓝）/ 轮（绿）都不同，
+   一眼看出「这一轮之前发生过上下文压缩」。填充也走灰色档。 */
+.lgb-bx.compress {
+  --bx-c:var(--ink-3);
+  border-color:var(--ink-3)
+}
+/* 5 档填充（浅 → 深）：同色系按占比混入面板色 ⇒ 两套主题都跟随 */
+.lgb-bx.lv1 {
+  background:color-mix(in srgb, var(--bx-c) 16%, var(--panel))
+}
+.lgb-bx.lv2 {
+  background:color-mix(in srgb, var(--bx-c) 34%, var(--panel))
+}
+.lgb-bx.lv3 {
+  background:color-mix(in srgb, var(--bx-c) 52%, var(--panel))
+}
+.lgb-bx.lv4 {
+  background:color-mix(in srgb, var(--bx-c) 72%, var(--panel))
+}
+.lgb-bx.lv5 {
+  background:var(--bx-c)
+}
+/* 选中轮次（第二排）与当前展开实体（第一排）：描边一律 1px（与 hover 同规格） */
+.lgb-bx.sel {
+  outline:1px solid var(--accent);
+  outline-offset:1px
+}
+.lgb-bx.act {
+  outline:1px solid var(--ink-2);
+  outline-offset:1px
+}
+/* 告警红点（右上角；条数在 hover 提示里） */
+.lgb-dot {
+  position:absolute;
+  top:-2px;
+  right:-2px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--danger);
+  border:1px solid var(--panel)
+}
+/* ---- 下半：轮次详情 ---- */
+.lgr {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  background:var(--panel-alt)
+}
+.lgr-h {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  border-bottom:1px solid var(--line-soft);
+  flex:none
+}
+.lgr-kv {
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-4)
+}
+.lgr-b {
+  padding:10px 14px;
+  overflow:auto;
+  flex:1
+}
+.lgr-grid {
+  display:grid;
+  grid-template-columns:104px 1fr;
+  gap:6px 10px;
+  font-size:12px
+}
+/* 左侧标签：点一下 = 把右边这一格复制到剪贴板 ⇒ 可点样式要看得出来。 */
+.lgr-k {
+  color:var(--ink-3);
+  cursor:pointer;
+  user-select:none;
+  white-space:nowrap
+}
+.lgr-k:hover {
+  color:var(--ink-1)
+}
+.lgr-k.ok {
+  color:var(--accent-solid)
+}
+.lgr-v {
+  font-family:var(--mono);
+  font-size:11.5px;
+  white-space:pre-wrap;
+  word-break:break-word;
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-radius:5px;
+  padding:5px 8px;
+  max-height:88px;
+  overflow:auto
+}
+.lgr-v.err {
+  border-color:var(--danger-line);
+  background:var(--danger-soft);
+  color:var(--danger)
+}
+/* ---- 左栏：只列消息 ---- */
+.lg-nav .ni-msg {
+  display:block;
+  padding:7px 12px;
+  border-left:2px solid transparent
+}
+.lg-nav .ni-msg.live {
+  opacity:.6;
+  cursor:default
+}
+.lg-nav .ni-msg .mid {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-4)
+}
+.lg-nav .ni-msg .txt {
+  font-size:12px;
+  margin-top:1px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.lg-nav .ni-msg .sub {
+  font-size:10.5px;
+  color:var(--ink-4);
+  margin-top:2px
+}
+/* ---- 工具条上的「只看告警」---- */
+.lg-alert {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  color:var(--ink-3);
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:var(--r-xs);
+  padding:2px 8px;
+  cursor:pointer
+}
+.lg-alert.on {
+  color:var(--danger);
+  border-color:var(--danger-line);
+  background:var(--danger-soft)
+}
+.lg-alert .m {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-4)
+}
+}

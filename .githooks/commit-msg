@@ -1,0 +1,19 @@
+#!/bin/sh
+# commit-msg hook: DB schema（版本/列）变了 -> commit message 必须写明用户授权，否则拦下提交。
+# 启用：git config core.hooksPath .githooks
+set -e
+msg="$1"
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then
+  for p in /c/Users/yaoli/.workbuddy/binaries/python/versions/*/python.exe; do
+    if [ -x "$p" ]; then PY="$p"; break; fi
+  done
+fi
+if [ -z "$PY" ]; then
+  echo "[hook] python not found -> skip schema change check"
+  exit 0
+fi
+exec "$PY" test/scripts/check_schema_change.py "$msg"

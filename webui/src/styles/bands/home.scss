@@ -1,0 +1,165 @@
+// bands/home —— HomeView（冷启动无项目时）。
+// 从 zone-bands.scss 拆出（单文件 30KB 红线）：规则逐行原样搬，包在 mixin 里。
+// mixin 的作用 = 保住「被 include 进 .z-shell」时的嵌套语义（& 指向 .z-shell）。
+
+@mixin home {
+
+/* ===================== HomeView（设计稿 §5.3，冷启动无项目时） ===================== */
+.home {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:48px 28px 32px;
+  gap:18px
+}
+.home-hero {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  margin-bottom:8px
+}
+.home-logo {
+  font-size:30px;
+  line-height:1;
+  color:var(--accent-ink)
+}
+.home-hero-t {
+  font-size:20px;
+  font-weight:700;
+  color:var(--ink-1);
+  letter-spacing:.01em
+}
+.home-hero-s {
+  font-size:12.5px;
+  color:var(--ink-3)
+}
+.home-sec-h {
+  width:100%;
+  max-width:680px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink-2)
+}
+.home-sec-h .sp { flex:1 }
+.home-cards {
+  width:100%;
+  max-width:680px;
+  display:flex;
+  flex-direction:column;
+  gap:8px
+}
+.home-card {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  box-shadow:var(--sh-1);
+  cursor:pointer;
+  transition:.13s
+}
+.home-card:hover {
+  border-color:var(--line-strong);
+  background:var(--hover)
+}
+.home-card.missing { opacity:.7 }
+.home-card-sq {
+  width:34px;
+  height:34px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:9px;
+  background:var(--panel-sunken);
+  color:var(--ink-2);
+  font-weight:700;
+  font-size:13px
+}
+.home-card-tx {
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px
+}
+.home-card-tx b { font-size:13.5px; color:var(--ink-1) }
+.home-card-path {
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.home-card-meta {
+  font-size:11px;
+  color:var(--ink-3);
+  display:flex;
+  align-items:center;
+  gap:4px
+}
+.home-empty, .home-err {
+  width:100%;
+  max-width:680px;
+  padding:22px 14px;
+  text-align:center;
+  font-size:12.5px;
+  color:var(--ink-3);
+  background:var(--panel-alt);
+  border:1px dashed var(--line);
+  border-radius:var(--r-md)
+}
+.home-err {
+  color:var(--danger);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px
+}
+.home-cmd {
+  width:100%;
+  max-width:680px;
+  margin-top:8px
+}
+.home-cmd-wrap {
+  display:flex;
+  gap:8px;
+  align-items:center
+}
+.home-cmd-in {
+  flex:1;
+  padding:10px 12px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-md);
+  background:var(--panel);
+  color:var(--ink-1);
+  font-family:var(--ui);
+  font-size:13px;
+  outline:none
+}
+.home-cmd-in:focus { border-color:var(--accent-line); box-shadow:0 0 0 3px var(--accent-soft) }
+.home-cmd-note {
+  margin-top:7px;
+  font-size:11px;
+  color:var(--ink-3);
+  text-align:center
+}
+
+/* =====================================================================
+   D49 Layout v2 —— 辅助区（AuxPane）+ 中缝可拖 + 项目浏览工具
+   改前面：Z7 移出主区（永不隐藏，删 compact 档对 .rail 的 display:none 见 §1432）
+           .main 内插 .splitter；辅助区从「上下两格 Z3R」收成「34px 工具栏 + 内容区」
+           （工具调用 / 警告错误搬进 .aux 容器，由工具栏页签切换；项目浏览是新增页签）。
+   ===================================================================== */
+
+}

@@ -1,0 +1,145 @@
+// bands/shell_e —— 移植补段 / 布局档位 / 同名冲突 / 真实数据 / Toast。
+// 从 zone-bands.scss 拆出（单文件 30KB 红线）：规则逐行原样搬，包在 mixin 里。
+// mixin 的作用 = 保住「被 include 进 .z-shell」时的嵌套语义（& 指向 .z-shell）。
+
+@mixin shell_e {
+/* 移植时这几条落在被排除的演示段里（.kbd 与 .switch 同段；.fv/.fsum 在文末补写段）。
+   选择器除「body → .z-shell」这一处作用域改写外与设计稿逐字一致。 */
+.kbd {
+  font-family:var(--mono);
+  font-size:10px;
+  padding:1px 5px;
+  border-radius:4px;
+  border:1px solid var(--line);
+  color:var(--ink-3)
+}
+.feed-row .fv {
+  flex:0 0 auto;
+  font-family:var(--mono);
+  font-size:11px
+}
+.feed-row .fsum {
+  flex:1 1 0;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--ink-3);
+  font-family:var(--ui);
+  font-size:11px
+}
+/* Z6 里的 <span class="vdiv"/>：设计稿的 .vdiv 基准规则（width/background）写在 Z-app 段，
+   而 Z-app 段在 zone.scss 里已改名为 .z-vdiv ⇒ 这里把基准规则按 Z6 的尺寸合并补上
+   （设计稿的 .sbar .vdiv{height:11px} 只是覆盖高度，不能单独成立）。 */
+.sbar .vdiv {
+  width:1px;
+  height:11px;
+  background:var(--line);
+  margin:0 4px;
+  flex-shrink:0
+}
+.page .scroll {
+  flex:1;
+  min-height:0;
+  overflow-y:auto
+}
+
+/* ---- 布局档位：Studio（默认）/ Focus / Compact ---- */
+/* 设计稿选择器写的是 body[data-layout=...]；本壳体的根元素是 .z-shell，故改前缀，语义不变。 */
+&[data-layout="focus"] .z-rail,
+&[data-layout="focus"] .rail {
+  display:none
+}
+// D65③（2026-10-11）：compact 档对 .z-rail 的 display:none **整条删除**。
+//   Z0 的显隐断点改为 <600（RAIL_MQ，App.jsx railNarrow 不渲染节点）；
+//   compact 档现触发于 <900 —— 若保留本规则，600–899 区间 Rail 会被 CSS 按 compact 收掉，
+//   与用户拍板的"宽度小于600 才自动隐藏 Z0"冲突。显隐只归 React 管（同 D49① 口径）。
+// D49（Layout v2）：Z7 IconTrack「永不隐藏」 —— compact 档也不能收。
+//   （删掉了 compact 档对 .rail 的 display:none；不再有任何 CSS 路径会让 .rail 隐藏。）
+&[data-layout="compact"] .aux {
+  display:none
+}
+&[data-layout="compact"] .conv {
+  flex:1 1 100%
+}
+&[data-layout="compact"] .cmpt-note {
+  display:flex
+}
+&[data-layout="compact"] .z-cmdk,
+&[data-layout="compact"] .z-mode,
+&[data-layout="compact"] .ae-meta {
+  display:none
+}
+&[data-layout="compact"] .ae-title {
+  max-width:220px
+}
+/* v1.13.4：.split-tg（分栏 60:40 开关）与 [data-split=off] 规则删除 —— 按钮移除，
+   辅助区显隐唯一开关 = auxOpen（Shell 渲染条件只看 aux.open）。 */
+
+/* Compact 提示条（默认不显示，仅 Compact 档出现） */
+.cmpt-note {
+  display:none;
+  align-items:center;
+  gap:7px;
+  margin:0 10px;
+  padding:0 9px;
+  height:24px;
+  border-radius:var(--r-xs);
+  background:var(--warn-soft);
+  color:var(--warn-ink);
+  font-size:11px
+}
+
+/* ---- 补：与 main.scss 既有类的**同名冲突**（不改名，只在本作用域内纠向）----   main.scss 里还有一套旧壳的类：`.main{flex-direction:column}`、`.msg{flex-direction:column}`
+   （@layer components 段）。zone-bands 的选择器带 .z-shell 前缀、只覆盖它自己声明的属性，
+   而 flex-direction 只在 main.scss 里声明过 ⇒ 会把设计稿的「横向」布局压成纵向。
+   这里显式补回设计稿的方向（设计稿 .main 是 row：.col ‖ Z7；.msg 是 row：头像 ‖ 正文）。 */
+.main {
+  flex-direction:row
+}
+.msg {
+  flex-direction:row
+}
+
+/* Z1 右端那颗「esc 中断本轮」chip：设计稿里它是单行；但 .ae-meta 很长时 flex 会把它压窄
+   ⇒ 折成两行。设计稿没写 flex-shrink，这里是**渲染出来才发现的**必要补丁（不改文案与尺寸）。 */
+.ae-topbar .chip {
+  flex-shrink:0;
+  white-space:nowrap
+}
+
+/* Z3R1/Z3R2 的表头（.rpart-h，30px 高）：设计稿没写 nowrap，但它右端的说明文字
+   （`warn.log · llm.loop.log`）在窄窗（客户区 884px ⇒ .aux ≈ 226px）会把左边的
+   「警告 / 错误」挤成两行、溢出 30px 的高。这里给它 nowrap + 末位省略号。 */
+.rpart-h {
+  white-space:nowrap;
+  overflow:hidden
+}
+.rpart-h > span:last-child {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+
+/* ---- 补：设计稿里没有、但真实数据必须的两条（有意新增，已在正文报告）---- */
+/* ① 助手正文是**多行文本**（LLM 输出带换行）；设计稿示例是单段，`.mb p` 默认会把换行压成空格。 */
+.mb p {
+  white-space:pre-wrap
+}
+/* ② 失败的步骤需要与「已完成」区分。设计稿 .step-row 只有 done/run/todo 三态
+   （它画的样例里没有步骤失败），这里补第四态 fail（危险色）——不改前三态。 */
+.step-row.fail .si {
+  color:var(--danger)
+}
+/* v1.15.0 补第五态 ignored（已忽略）：图标灰色斜杠圆 + 标题置灰划线，
+   与 done（绿勾 + 划线）区分开 —— 两者都「不再需要执行」，一个是做完了、一个是被跳过。 */
+.step-row.ignored .si {
+  color:var(--ink-4)
+}
+.step-row.ignored .sx {
+  color:var(--ink-4);
+  text-decoration:line-through;
+  text-decoration-color:var(--line)
+}
+}
+

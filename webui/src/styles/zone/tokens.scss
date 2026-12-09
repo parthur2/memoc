@@ -1,0 +1,180 @@
+// zone/tokens —— 四档主题 token（:root / light / white / gray）+ 变量清单。
+// 从 zone.scss 拆出（单文件 30KB 红线）：规则逐行原样搬。
+
+// zone.scss — zone 组件样式（Z-app / Z0 Rail / Overlay）
+//
+// token 来源：doc/memoc_layout-mockup-2026-10-09.html（顶部 :root / body[data-theme]），
+//             token 名与真源保持一致，方便整包换肤。
+// 主题：由 :root[data-theme] 驱动（跟随宿主）。默认 = 深色（匹配当前 memoc 外壳）。
+//   data-theme="dark"（默认）| "light"（mockup 的 current）| "white" | "gray"
+// ⚠ 本文件之外，zone 组件内**不得**出现 #rrggbb 硬编码颜色。
+//
+// ---------------------------------------------------------------------------
+// 【颜色变量清单】变量名 → 用途（组件里用到的都在这里）
+//   底色 / 面板
+//     --app-bg        最底（窗口底色，未在本文件直接使用，供宿主对齐）
+//     --panel         卡片/输入/顶栏实底（AppBar、.z-btn、.z-cmdk hover…）
+//     --panel-alt     Rail 底 / 段落背景（.z-rail、.z-modal-body 内嵌区）
+//     --panel-sunken  下沉块（.z-prj.on、.z-prj-sq、.z-mode 背景、.z-confirm-stats）
+//     --raised        浮起面（.z-ws-menu、.z-modal、下拉/弹层、.z-cmdk hover）
+//   描边
+//     --line          常规 hairline（大多数 border-bottom / border-right）
+//     --line-soft     更弱的线（.z-modal-h 底、rpart 分隔）
+//     --line-strong   强调边框（.z-ws/.z-btn/.z-field input/.z-modal 外框）
+//   文字
+//     --ink-1   主文字      --ink-2   次文字     --ink-3   弱文字/占位     --ink-4   最弱（图标/已完成）
+//   交互
+//     --hover         行 hover 底色        --hover-2   按钮 hover 底色
+//     --hover-fade    行 hover 时右侧动作区的渐隐遮罩（.z-it-acts / .z-prj-acts）
+//   滚动条
+//     --scroll        粗滚动条（Rail body、列表）
+//     --scroll-thin   细滚动条（模态内滚动区）
+//   遮罩 / 强调
+//     --mask          模态遮罩          --accent      强调色（运行中圆点、选中态）
+//     --accent-ink    强调色文字        --accent-solid 强调实底（.z-btn.primary、.z-prj.on .z-prj-sq）
+//     --accent-soft   强调淡底（选中行背景、focus 光晕）
+//     --accent-line   强调描边（focus 边框、.z-cmdk hover 边框）
+//     --brand-grad    品牌渐变（.z-logo、.z-ws-av 头像块）
+//   语义色
+//     --ok / --warn / --danger        语义前景（状态点 idle/warn/err、.z-confirm-warn）
+//     --ok-soft / --warn-soft / --danger-soft   语义淡底
+//     --danger-line / --danger-solid  危险描边 / 危险实底（.z-btn.danger、.z-wbtn.close hover）
+//   阴影 / 字体 / 圆角 / 尺寸
+//     --sh-1/--sh-2/--sh-3   三级阴影     --mono/--ui  等宽/无衬线字体
+//     --r-xs/--r-sm/--r-md/--r-lg/--r-pill  圆角档    --bar-h(44) --side-w(220) 尺寸
+// ---------------------------------------------------------------------------
+
+:root,
+.z-shell[data-theme="dark"],
+:root[data-theme="dark"] {
+  --app-bg: #0b0c0e; --panel: #131418; --panel-alt: #0e0f12; --panel-sunken: #1e2026; --raised: #22242b;
+  --line: rgba(255, 255, 255, .075); --line-soft: rgba(255, 255, 255, .05); --line-strong: rgba(255, 255, 255, .15);
+  --ink-1: #e9eaee; --ink-2: #a9aebb; --ink-3: #787d8c; --ink-4: #5b606c;
+  --hover: rgba(255, 255, 255, .05); --hover-2: rgba(255, 255, 255, .08); --hover-fade: rgba(255, 255, 255, .08);
+  --scroll: #2b2e36; --scroll-thin: #2b2e36; --mask: rgba(0, 0, 0, .62);
+  --accent: #7c7ff5; --accent-ink: #b4b8ff; --accent-solid: #5558dd;
+  --accent-soft: rgba(124, 127, 245, .16); --accent-line: rgba(124, 127, 245, .42);
+  --brand-grad: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --ok: #3ecf7a; --warn: #e0a33c; --danger: #f2626a;
+  --ok-soft: rgba(62, 207, 122, .14); --warn-soft: rgba(224, 163, 60, .14); --danger-soft: rgba(242, 98, 106, .11);
+  --danger-line: rgba(242, 98, 106, .42); --danger-solid: #c0343c;
+  // 深色填充上的文字色（日志页方框区第 4/5 档用）。
+  --on-fill: #fff;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 8px -2px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .4);
+  --sh-3: 0 24px 60px -12px rgba(0, 0, 0, .7), 0 6px 18px -6px rgba(0, 0, 0, .5);
+  --mono: 'Cascadia Code', 'Consolas', monospace;
+  --ui: 'Segoe UI', -apple-system, 'Microsoft YaHei', sans-serif;
+  --r-xs: 6px; --r-sm: 8px; --r-md: 10px; --r-lg: 12px; --r-xl: 16px; --r-pill: 999px;
+  // 尺寸（与主题无关，故写在 :root 这一档；设计稿真源只定义一次）
+  --bar-h: 44px;
+  // Z0 左栏宽：268px（设计稿值）→ **220px**（用户 2026-10-21 要求：
+  // 左栏收窄，剩余宽度给左侧内容区 —— 对话区因此更宽）。
+  --side-w: 220px;   // Z-app / Z0
+  --crumb-h: 38px;                  // Z1 StatusBar / Z2 TabBar
+  // Z7 最右图标轨道宽：52px（设计稿值）→ **45px**（用户 2026-10-22 要求：轨道收窄）。
+  // 轨道内的按钮（.rb）宽 34px ⇒ 左右各留 5px，图标左右居中。
+  --z7-w: 45px;                     // Z7 IconTrack
+  --status-h: 24px;                 // Z6 KeyHint
+  // 用户头像底 / 告警文字 / 行级 diff（zone-bands.scss 用到；设计稿只在 current 与 dark 两档定义）
+  --avatar-u: #4a4dd0; --warn-ink: #e8b464;
+  --diff-add-bg: rgba(62, 207, 122, .12); --diff-add-fg: #79e2a8;
+  --diff-del-bg: rgba(242, 98, 106, .11); --diff-del-fg: #f79ba1;
+}
+
+:root[data-theme="light"],
+.z-shell[data-theme="light"] {
+  --app-bg: #f6f7f9; --panel: #fff; --panel-alt: #fafbfc; --panel-sunken: #f1f2f5; --raised: #fff;
+  --line: rgba(17, 20, 45, .085); --line-soft: rgba(17, 20, 45, .055); --line-strong: rgba(17, 20, 45, .16);
+  --ink-1: #171a21; --ink-2: #565b6d; --ink-3: #8b90a2; --ink-4: #aeb3c2;
+  --hover: rgba(17, 20, 45, .045); --hover-2: rgba(17, 20, 45, .07); --hover-fade: rgba(17, 20, 45, .07);
+  --scroll: #e2e5eb; --scroll-thin: #dfe2e9; --mask: rgba(17, 20, 45, .34);
+  --accent: #4f46e5; --accent-ink: #4338ca; --accent-solid: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, .085); --accent-line: rgba(79, 70, 229, .28);
+  --ok: #16a34a; --warn: #d97706; --danger: #dc2626;
+  --ok-soft: rgba(22, 163, 74, .1); --warn-soft: rgba(217, 119, 6, .1); --danger-soft: rgba(220, 38, 38, .06);
+  --danger-line: rgba(220, 38, 38, .32); --danger-solid: #dc2626;
+  // 深色填充上的文字色（日志页方框区第 4/5 档用；两套主题同色）。
+  --on-fill: #fff;
+  --sh-1: 0 1px 2px rgba(17, 20, 45, .05);
+  --sh-2: 0 2px 8px -2px rgba(17, 20, 45, .09), 0 1px 2px rgba(17, 20, 45, .05);
+  --sh-3: 0 24px 60px -12px rgba(17, 20, 45, .24), 0 6px 18px -6px rgba(17, 20, 45, .12);
+  // 浅色族共用设计稿 current 档（白/灰两档设计稿未单独定义，继承 current）
+  --avatar-u: #6366f1; --warn-ink: #b45309;
+  --diff-add-bg: rgba(22, 163, 74, .07); --diff-add-fg: #15803d;
+  --diff-del-bg: rgba(220, 38, 38, .06); --diff-del-fg: #b91c1c;
+}
+
+:root[data-theme="white"],
+.z-shell[data-theme="white"] {
+  --app-bg: #fff; --panel: #fff; --panel-alt: #fff; --panel-sunken: #f6f7f9;
+  --avatar-u: #6366f1; --warn-ink: #b45309;
+  --diff-add-bg: rgba(22, 163, 74, .07); --diff-add-fg: #15803d;
+  --diff-del-bg: rgba(220, 38, 38, .06); --diff-del-fg: #b91c1c;
+  --line: rgba(17, 20, 45, .10); --line-soft: rgba(17, 20, 45, .06); --line-strong: rgba(17, 20, 45, .20);
+  --ink-1: #101116; --ink-2: #54586a; --ink-3: #878c9c; --ink-4: #a9aebb;
+  --hover: rgba(17, 20, 45, .04); --hover-2: rgba(17, 20, 45, .06); --hover-fade: rgba(17, 20, 45, .06);
+  --scroll: #e6e8ed; --scroll-thin: #e6e8ed; --mask: rgba(17, 20, 45, .30);
+  --accent: #4f46e5; --accent-ink: #4338ca; --accent-solid: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, .085); --accent-line: rgba(79, 70, 229, .28);
+}
+
+:root[data-theme="gray"],
+.z-shell[data-theme="gray"] {
+  --app-bg: #e9ebee; --panel: #fff; --panel-alt: #f3f4f7; --panel-sunken: #e7e9ee; --raised: #fff;
+  --avatar-u: #6366f1; --warn-ink: #b45309;
+  --diff-add-bg: rgba(22, 163, 74, .07); --diff-add-fg: #15803d;
+  --diff-del-bg: rgba(220, 38, 38, .06); --diff-del-fg: #b91c1c;
+  --line: rgba(24, 27, 42, .10); --line-soft: rgba(24, 27, 42, .06); --line-strong: rgba(24, 27, 42, .18);
+  --ink-1: #15171d; --ink-2: #4f5466; --ink-3: #82879a; --ink-4: #a8adbe;
+  --hover: rgba(24, 27, 42, .05); --hover-2: rgba(24, 27, 42, .08); --hover-fade: rgba(24, 27, 42, .08);
+  --scroll: #d8dbe2; --scroll-thin: #d8dbe2; --mask: rgba(17, 20, 45, .34);
+  --accent: #4f46e5; --accent-ink: #4338ca; --accent-solid: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, .085); --accent-line: rgba(79, 70, 229, .28);
+}
+
+// ===================== 文件类型徽标色（项目浏览的文件树） =====================
+// 右侧「项目浏览」按 VSCode 的文件树观感：目录只有 chevron，文件是**彩色小方块 + 扩展名首字母**。
+// 按扩展名归类（见 ProjectBrowser.jsx 的 FILE_KINDS）：code / cfg / web / script / doc / other。
+:root,
+.z-shell[data-theme="dark"],
+:root[data-theme="dark"] {
+  --file-c-code: #4d9bd6; --file-c-cfg: #d1605a; --file-c-web: #c8b45a;
+  --file-c-script: #6aa85f; --file-c-doc: #5fa9c9; --file-c-other: #6b7280;
+  --file-badge-ink: #ffffff;
+}
+:root[data-theme="light"],
+.z-shell[data-theme="light"],
+:root[data-theme="white"],
+.z-shell[data-theme="white"],
+:root[data-theme="gray"],
+.z-shell[data-theme="gray"] {
+  --file-c-code: #2b7cb8; --file-c-cfg: #c04a42; --file-c-web: #9c8a1f;
+  --file-c-script: #3f8a37; --file-c-doc: #2e7f9e; --file-c-other: #6b7280;
+  --file-badge-ink: #ffffff;
+}
+
+// ===================== 代码高亮配色（查看区） =====================
+// highlight.js 的 class 名（hljs-keyword 等）映射到这组变量 —— 暗/浅两族各一份，
+// 亮色系（light/white/gray）共用亮族。色值取 VSCode 暗/亮主题的经典配色（可读性经过验证）。
+:root,
+.z-shell[data-theme="dark"],
+:root[data-theme="dark"] {
+  --code-kw: #c586c0; --code-str: #ce9178; --code-com: #6a9955;
+  --code-num: #b5cea8; --code-fn: #dcdcaa; --code-type: #4ec9b0;
+  --code-var: #9cdcfe; --code-tag: #569cd6; --code-meta: #c586c0;
+  --code-del: #f44747;
+}
+:root[data-theme="light"],
+.z-shell[data-theme="light"],
+:root[data-theme="white"],
+.z-shell[data-theme="white"],
+:root[data-theme="gray"],
+.z-shell[data-theme="gray"] {
+  --code-kw: #af00db; --code-str: #a31515; --code-com: #008000;
+  --code-num: #098658; --code-fn: #795e26; --code-type: #267f99;
+  --code-var: #001080; --code-tag: #800000; --code-meta: #af00db;
+  --code-del: #cd3131;
+}
+
+// ===================== 通用 =====================

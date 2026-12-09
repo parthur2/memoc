@@ -1,0 +1,83 @@
+// bands/codehl —— 代码高亮配色（查看区：项目浏览的代码预览 + markdown 代码块）。
+//
+// highlight.js 输出的 class 名是固定的（hljs-keyword / hljs-string …），
+// 这里只把它们**映射到主题变量**（--code-*）⇒ 暗/浅/白/灰四套主题各自协调，
+// 不引入 highlight.js 自带主题（那套只有暗/亮两版，与本项目四套主题对不上）。
+//
+// 变量在 zone/tokens.scss 定义（每个主题族一份）。
+
+@mixin codehl {
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-com);
+  font-style: italic
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-operator {
+  color: var(--code-kw)
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta .hljs-string {
+  color: var(--code-str)
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--code-num)
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-section,
+.hljs-name {
+  color: var(--code-fn)
+}
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-params {
+  color: var(--code-type)
+}
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr,
+.hljs-property,
+.hljs-attribute,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-regexp {
+  color: var(--code-var)
+}
+.hljs-tag,
+.hljs-name {
+  color: var(--code-tag)
+}
+.hljs-meta,
+.hljs-meta .hljs-keyword,
+.hljs-comment .hljs-doctag {
+  color: var(--code-meta)
+}
+.hljs-deletion {
+  color: var(--code-del)
+}
+.hljs-emphasis {
+  font-style: italic
+}
+.hljs-strong {
+  font-weight: 700
+}
+/* 纯文本（未注册语言）不做任何着色 */
+.hljs-plain {
+  color: inherit
+}
+}

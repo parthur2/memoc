@@ -1,0 +1,140 @@
+// zone/rail —— Z0 Rail / 工作区切换 / 项目列表。
+// 从 zone.scss 拆出（单文件 30KB 红线）：规则逐行原样搬。
+
+.z-rail {
+  width: var(--side-w); flex-shrink: 0; display: flex; flex-direction: column;
+  background: var(--panel-alt); border-right: 1px solid var(--line); min-height: 0;
+  font-family: var(--ui); color: var(--ink-1); position: relative;
+  /* 容器查询：左栏收窄（--side-w = 220px）时让**次要信息先让位**给项目名
+     （见文件末尾 @container 段）—— 宽度是 CSS 变量 ⇒ 容器查询天然跟着变。 */
+  container-type: inline-size;
+}
+// D49①：左栏收起后是 0px（display:none，由 .z-shell[data-rail="off"] .z-rail 控制，DOM 里直接不渲染 Rail）。
+//   .z-rail.collapsed { width: 44px } 这一档**整条删除** —— 旧「折叠成 44px 条」的形态作废。
+.z-rail-head { padding: 12px 12px 9px; display: flex; flex-direction: column; gap: 9px; flex-shrink: 0; }
+// D51：head-row 工作区选择器占满。v1.13.5：.z-aux-toggle（辅助区开关）样式删除 ——
+//   按钮已移到 AppBar 右列（「切换配色」右侧），复用 .z-ibtn 通用样式，无需专属样式。
+.z-rail-head-row { display: flex; align-items: stretch; gap: 6px; }
+.z-rail-head-row .z-ws-wrap { flex: 1 1 auto; min-width: 0; }
+.z-rail-top { display: flex; align-items: center; gap: 8px; }
+.z-rail-top h2 { font-size: 11.5px; font-weight: 700; letter-spacing: .3px; color: var(--ink-3); flex: 1; }
+.z-rail-body { flex: 1; overflow-y: auto; padding: 2px 8px 12px; min-height: 0; }
+.z-rail-body::-webkit-scrollbar { width: 8px; }
+.z-rail-body::-webkit-scrollbar-thumb { background: var(--scroll-thin); border-radius: 4px; border: 2px solid var(--panel-alt); background-clip: content-box; }
+.z-rail-foot { padding: 7px 8px; border-top: 1px solid var(--line); flex-shrink: 0; }
+.z-sep { height: 1px; background: var(--line); margin: 8px 6px; }
+
+// 段A 工作区选择器
+.z-ws-wrap { position: relative; }
+.z-ws {
+  width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: .13s; text-align: left;
+  font-family: var(--ui);
+}
+.z-ws:hover { border-color: var(--line-strong); }
+.z-ws-av {
+  width: 22px; height: 22px; border-radius: 6px; background: var(--brand-grad); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; flex-shrink: 0; text-transform: lowercase;
+}
+.z-ws-av.sm { width: 18px; height: 18px; font-size: 8.5px; border-radius: 5px; }
+.z-ws-tx { flex: 1; min-width: 0; }
+.z-ws-tx b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.z-ws-tx span { display: block; font-size: 10.5px; color: var(--ink-3); margin-top: 1px; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.z-ws-cx { color: var(--ink-3); transition: transform .15s; }
+.z-ws-cx.open { transform: rotate(180deg); }
+.z-ws-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+  background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  box-shadow: var(--sh-3); padding: 4px; display: flex; flex-direction: column; gap: 2px;
+}
+.z-ws-item {
+  display: flex; align-items: center; gap: 2px; border-radius: var(--r-xs); color: var(--ink-1);
+}
+.z-ws-item:hover { background: var(--hover); }
+.z-ws-item.on { background: var(--accent-soft); }
+.z-ws-item.on .z-ws-tx b { color: var(--accent-ink); font-weight: 600; }
+.z-ws-pick {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 7px;
+  border: none; background: transparent; cursor: pointer; text-align: left; font-family: var(--ui); color: inherit; border-radius: var(--r-xs);
+}
+.z-ws-del { color: var(--ink-3); }
+.z-ws-item:hover .z-ws-del { color: var(--ink-2); }
+.z-ws-del:disabled { opacity: .35; cursor: not-allowed; }
+.z-ws-del:disabled:hover { background: transparent; color: var(--ink-3); }
+// 工作区菜单里的「新建工作区」行 —— D26 定工作区是第一层持久化实体后，
+// 设计稿没画过这个入口（两层结构是后定的），但 add_workspace 不能一直「有臂无发送方」。
+.z-ws-add {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  margin-top: 4px; padding: 7px 8px; border: none; border-top: 1px solid var(--line-soft);
+  background: transparent; color: var(--ink-3); font-size: 11.5px;
+  cursor: pointer; font-family: var(--ui); text-align: left;
+}
+.z-ws-add:hover { background: var(--hover-2); color: var(--accent-ink); }
+
+// 段B/段C 标题
+.z-sec { display: flex; align-items: center; gap: 6px; padding: 11px 6px 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; color: var(--ink-3); }
+.z-sec-n { font-size: 10px; font-weight: 600; color: var(--ink-4); }
+.z-sec-add {
+  margin-left: auto; display: flex; align-items: center; gap: 3px; border: none; background: transparent;
+  color: var(--ink-3); font-size: 10.5px; cursor: pointer; padding: 2px 4px; border-radius: var(--r-xs); font-family: var(--ui);
+}
+.z-sec-add:hover { background: var(--hover-2); color: var(--accent-ink); }
+.z-empty-hint { padding: 10px 8px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+.z-empty-hint.sm { padding: 6px 10px; font-size: 11px; }
+
+// 段B 项目行
+.z-prj-group { display: block; }
+.z-prj { display: flex; align-items: center; gap: 9px; padding: 6.5px 8px; border-radius: var(--r-sm); cursor: pointer; transition: background .1s; position: relative; }
+.z-prj:hover { background: var(--hover); }
+.z-prj.on { background: var(--panel-sunken); }
+.z-prj.on .z-prj-nm { font-weight: 600; }
+.z-prj.missing { opacity: .6; }
+.z-prj .z-cx { width: 13px; height: 13px; border: none; background: transparent; padding: 0; color: var(--ink-4); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform .15s; flex-shrink: 0; }
+.z-prj .z-cx.open { transform: rotate(90deg); }
+.z-prj .z-cx:disabled { cursor: default; }
+.z-prj-sq { width: 18px; height: 18px; border-radius: 5px; background: var(--panel-sunken); color: var(--ink-2); display: flex; align-items: center; justify-content: center; font-size: 8.5px; font-weight: 800; flex-shrink: 0; text-transform: lowercase; }
+.z-prj.on .z-prj-sq { background: var(--accent-solid); color: #fff; }
+.z-prj-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-1); }
+.z-prj-n { font-size: 10.5px; color: var(--ink-3); flex-shrink: 0; }
+.z-prj-miss { color: var(--warn); display: flex; flex-shrink: 0; }
+// hover 控件区（新会话 / 重命名 / 删除项目）——无右键菜单，鼠标主路径
+// 🔴 绝对定位（同会话行 .z-it-acts 的做法）：hover 出来的三颗按钮**浮在行上**，
+//    不占布局宽度 ⇒ 项目名不会被挤成「v...」（左栏收窄到 220px 时尤其明显）。
+.z-prj-acts { display: none; gap: 2px; flex-shrink: 0; position: absolute; right: 6px; padding-left: 16px; background: linear-gradient(90deg, transparent, var(--hover-fade) 26%); }
+.z-prj:hover .z-prj-acts { display: flex; }
+
+// 会话行（段B 展开 + 段C 共用）
+.z-sess { padding-left: 14px; }
+.z-sess.flat { padding-left: 0; }   // 单项目工作区：不做单子节点缩进（team-lead【2】）
+.z-it { display: flex; align-items: center; gap: 9px; padding: 6.5px 8px; border-radius: var(--r-sm); cursor: pointer; position: relative; transition: background .1s; }
+.z-it:hover { background: var(--hover); }
+.z-it.on { background: var(--accent-soft); }
+.z-it.on .z-it-nm { color: var(--accent-ink); font-weight: 600; }
+.z-it-ic { color: var(--ink-3); flex-shrink: 0; }
+.z-it-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-1); }
+.z-it-tm { font-size: 10.5px; color: var(--ink-3); flex-shrink: 0; }
+// 会话行「对话中」动态图标（时间右侧）：只在 runtime_state==='running' 时渲染（status=0 不显示）。
+.z-it-run { width: 11px; height: 11px; flex-shrink: 0; color: var(--accent); animation: z-it-spin 1.1s linear infinite; }
+@keyframes z-it-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .z-it-run { animation: none; } }
+.z-it-acts { position: absolute; right: 6px; display: none; gap: 2px; padding-left: 16px; background: linear-gradient(90deg, transparent, var(--hover-fade) 26%); }
+.z-it:hover .z-it-acts { display: flex; }
+.z-it.new .z-it-nm { color: var(--ink-3); font-weight: 500; }
+.z-it.new:hover .z-it-nm { color: var(--accent-ink); }
+// v1.13.0：「更多（N）」展开行 —— 与旧「新会话」行同款视觉，但语义是展开余量
+.z-it.more .z-it-nm { color: var(--ink-3); font-weight: 500; }
+.z-it.more:hover .z-it-nm { color: var(--accent-ink); }
+.z-mini { width: 22px; height: 22px; border: none; background: transparent; color: var(--ink-3); border-radius: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.z-mini:hover { background: var(--hover-2); color: var(--ink-1); }
+.z-mini.on { background: var(--accent-soft); color: var(--accent-ink); }
+
+// v1.13.0：段B 顶部「＋ 新建任务」主按钮（草稿会话入口，App.jsx onNewTask）
+
+// ---- 左栏收窄时的降级（容器查询） ----
+// --side-w 从 268px 收到 **220px**（用户 2026-10-21）后，项目行里的「N 会话」会跟项目名抢宽度
+// ⇒ 窄栏下**次要信息先让位**：会话数隐藏、项目名保住完整可读（hover 按钮已改为浮层，不占宽度）。
+// 容器查询跟着 CSS 变量走（--side-w 一改，这里自动生效）。
+@container (max-width: 240px) {
+  .z-prj { gap: 6px; }
+  .z-prj-n { display: none; }
+}

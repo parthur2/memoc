@@ -1,0 +1,97 @@
+name: worker
+# 工具权限白名单（yaml 字段语义不变）：
+#   - 未列即禁用；空 = 全部允许
+#   - 此处允许 = 当前对话里 LLM 可调用，运行时由代码 ToolRegistry + dialog 层按名过滤
+#   - 内置工具（file_write/file_read/file_edit/file_dir/grep_search/web_search/shell/sleep/skill/proc_run/proc_kill/proc_status/proc_list）
+#     由 ToolRegistry::defaults() 提供；
+#     MCP 工具（list_directory/read_file）由 mcp_server.exe 启动后注入。
+# 🔴 本文件是**子 Agent（worker 角色）**的定义：allowed_tools **不含** agent_* 调度工具
+#    ⇒ 子 Agent 不能再往下派（另有 agent.subagent.depth 兜底）。
+allowed_tools:
+  - file_write
+  - file_read
+  - file_edit
+  - file_dir
+  - file_delete
+  - file_move
+  - grep_search
+  - grep_read
+  - web_search
+  - shell
+  - sleep
+  - skill
+  - proc_run
+  - proc_kill
+  - proc_status
+  - proc_list
+  # —— 桌面自动化（computer_*：截图/OCR/键鼠/窗口/UI 树/浏览器/隔离/脚本）——
+  - computer_capture
+  - computer_ocr
+  - computer_click
+  - computer_type
+  - computer_key
+  - computer_scroll
+  - computer_drag
+  - computer_move_mouse
+  - computer_wait
+  - computer_list_windows
+  - computer_find_window
+  - computer_window
+  - computer_ui_tree
+  - computer_ui_text
+  - computer_element
+  - computer_assert
+  - computer_list_screens
+  - computer_launch
+  - computer_process
+  - computer_clipboard
+  - computer_browser
+  - computer_isolation
+  - computer_sandbox
+  - computer_script
+  - list_directory
+  - read_file
+# 是否要求模型用 <resultsummary>...</resultsummary> 包裹最终总结（控制 {resultsummary_block} 是否渲染）。
+#   true  = 渲染指令：模型在「本轮不再调用工具」时用该标签包裹最终总结；
+#           标签由 midware 端剥掉（气泡不漏标签），摘要正文另存 messagelist.result_summary。
+#   false = 不渲染（模型直接给普通正文）。
+resultsummary: true
+# shell 退出码语义:这些命令退出码 1 = "没匹配到"(**不是失败**)。
+# findstr / grep / find / dir 找不到目标时都返回 1 —— 产品据此不再把它报成 error,
+# 模型也就不会被"exit=1"这种无意义的失败信息带偏。
+shell_no_result_commands:
+  - findstr
+  - grep
+  - find
+  - dir
+  - where
+# 🔴 平台命令对照表**不在本文件**：由 toolsmanager 的注意事项表按当前系统渲染（同一个 {tools} 变量）。
+# agent 专用 prompt 段（运行时由 prompt.cpp 拼接进 system prompt）。
+#   {tools}             —— 调用方式 + 通用规约 + 本次真下发工具的注意事项（由 toolsmanager 渲染）
+#   {max_rounds}        —— 总轮数上限（dialog 注入）
+#   {max_steps}         —— 每轮最多调用工具数（dialog 注入）
+#   {os_name}           —— 当前系统名（渲染层按运行平台注入：Windows / Linux / macOS）
+#   {project_dir}       —— 项目/工作目录（为空时不渲染；否则渲染"项目/工作目录"提示块）
+#   {project_block}     —— 同上，但带说明块
+#   {last_error}        —— 【已退役】恒渲染为空。自愈文案只走 PromptInput::retry_hint（user 头部），
+#                          yaml 里不要再引用它（引用也无害，只是空）
+#   {resultsummary_block} —— 要求 LLM 用 <resultsummary>...</resultsummary> 包裹最终总结的指令
+#                          （由上面的 resultsummary 开关控制，false 时整段隐藏）
+#   {processlist_block}  —— 当前会话正在运行的子程序列表（每轮实时注入；无运行中程序则整段隐藏）
+#   {skills_block}       —— 已安装技能清单（技能目录有增删即自动重建；没装技能则整段隐藏）
+#   {tasksteps_block}   —— 步骤清单的示例块（**按模型名切 XML / JSON**，见 llm/section_protocol.h）
+# 🔴 本文件**不写工具名、不写工具用法**：工具的名字/说明/参数在原生 tools 结构里下发，
+#    工具的用法坑由 toolsmanager 的注意事项表按「本次真下发的工具」渲染（同一个 {tools} 变量）。
+prompt: |-
+  你是任务执行 Agent。用户给一个任务，你需要用工具一步步完成。每一轮你会看到"已执行历史"（已执行的工具、参数、结果）。
+  先分解用户需求内容，依次列出所有的需求点，然后创建步骤。title为标题,description为步骤细节。
+  每个步骤的 status 只能取以下 5 个值之一（不写其它词）：pending(待执行) / running(执行中) / ignored(已忽略) / done(完成) / failed(执行失败)。
+  每轮都要根据实际进展更新各步骤的 status，并把**最新的完整步骤清单**放在正文末尾，格式如下：
+  {tasksteps_block}
+  任务结束后必须写任务总结和resultsummary总结摘要。
+  任务最多执行 {max_rounds} 轮，请据此安排每轮工作，接近上限前及时收尾。根据任务和历史，决定**下一步**要执行的工具调用（可 1..{max_steps} 步）。
+  {project_block}
+  {processlist_block}
+  {skills_block}
+  {tools}
+  {resultsummary_block}

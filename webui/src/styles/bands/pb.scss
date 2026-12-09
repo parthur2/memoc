@@ -1,0 +1,512 @@
+// bands/pb —— 工具①：项目浏览。
+// 从 zone-bands.scss 拆出（单文件 30KB 红线）：规则逐行原样搬，包在 mixin 里。
+// mixin 的作用 = 保住「被 include 进 .z-shell」时的嵌套语义（& 指向 .z-shell）。
+//
+// v1.32.0：面板**内部分左右区** ——
+//   · 左侧 `.pb-main` = 预览列（剩余宽度）：`.pb-vh` 文件头 + `.pb-view` 内容，两块撑满；
+//   · 右侧 `.pb-tree` = 文件树列，**固定 220px**（border-left 分隔）。
+//   预览三类：代码（.pb-code 带行号）/ markdown（.pb-md 渲染）/ 图片（.pb-imgbox + <img>）。
+
+@mixin pb {
+/* ---- 工具①：项目浏览（左右分区）---- */
+/* 高度撑满辅助区（height:100%），内容超限由**本块内部**滚动：
+   .aux-body 自身也是 overflow-y:auto 且带 8px padding —— 子块按父内容盒取 100% 高，
+   正好填满 ⇒ 外层不产生滚动条，只有本块滚动（不会出现双滚动条）。 */
+.pb {
+  height:100%;
+  min-height:0;
+  display:flex;
+  flex-direction:row;
+  overflow:hidden;
+  /* v1.34.4：抽屉与右缘热区的定位上下文（窄档时 .pb-tree 浮在预览区之上）。 */
+  position:relative
+}
+/* 左：预览列（占满剩余宽度） */
+.pb-main {
+  flex:1;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column
+}
+.pb-center {
+  justify-content:center;
+  align-items:center
+}
+/* 右：文件树列（固定 220px） */
+.pb-tree {
+  flex:0 0 220px;
+  width:220px;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  border-left:1px solid var(--line-soft);
+  padding-left:8px;
+  overflow:hidden
+}
+.pb-head {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:7px;
+  flex-shrink:0
+}
+.pb-path {
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-2);
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-radius:var(--r-xs);
+  padding:2px 7px;
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere
+}
+.pb-count {
+  font-size:10.5px;
+  color:var(--ink-3);
+  font-family:var(--mono);
+  flex-shrink:0;
+  white-space:nowrap
+}
+.pb-hits {
+  font-size:10.5px;
+  color:var(--ink-3);
+  font-family:var(--mono);
+  margin:0 0 6px 2px;
+  white-space:nowrap;
+  flex-shrink:0
+}
+.pb-filter {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 8px;
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  background:var(--panel-sunken);
+  color:var(--ink-3);
+  margin-bottom:6px;
+  flex-shrink:0
+}
+.pb-filter input {
+  border:none;
+  outline:none;
+  background:transparent;
+  font-family:var(--ui);
+  font-size:12px;
+  width:100%;
+  color:var(--ink-1);
+  min-width:0
+}
+.pb-filter input::placeholder {
+  color:var(--ink-3);
+}
+.pb-filter:focus-within {
+  border-color:var(--accent-line);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.pb-filter svg {
+  flex-shrink:0;
+}
+/* ---- 文件树（VSCode 观感）：目录 = chevron + 名称；文件 = 彩色徽标 + 名称 ---- */
+.tree {
+  font-family:var(--ui);
+  font-size:12px;
+  line-height:1.5;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden
+}
+.trow {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 6px;
+  border-radius:3px;
+  cursor:pointer;
+  color:var(--ink-2)
+}
+.trow:hover {
+  background:var(--hover);
+  color:var(--ink-1)
+}
+.trow.on {
+  background:var(--hover-2);
+  color:var(--ink-1)
+}
+.trow .tw {
+  width:14px;
+  height:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink-4);
+  transition:transform .15s;
+  flex-shrink:0
+}
+.trow .tw.open {
+  transform:rotate(90deg);
+}
+/* 文件类型徽标：彩色小方块 + 扩展名首字母（色由 --file-c-* 给，不硬编码）。 */
+.tbadge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:13px;
+  height:13px;
+  border-radius:3px;
+  font-family:var(--ui);
+  font-size:8.5px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:0;
+  color:var(--file-badge-ink);
+  background:var(--file-c-other);
+  text-transform:lowercase
+}
+.tbadge.c-code {
+  background:var(--file-c-code);
+}
+.tbadge.c-cfg {
+  background:var(--file-c-cfg);
+}
+.tbadge.c-web {
+  background:var(--file-c-web);
+}
+.tbadge.c-script {
+  background:var(--file-c-script);
+}
+.tbadge.c-doc {
+  background:var(--file-c-doc);
+}
+.trow .tn {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0
+}
+/* 搜索命中行右侧的相对路径（项目根 → 文件） */
+.tpath {
+  font-size:9.5px;
+  color:var(--ink-4);
+  font-family:var(--mono);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  flex:1;
+  min-width:0;
+  text-align:right;
+  direction:rtl
+}
+/* 子层级只做缩进（不画竖导线 —— 与 VSCode 紧凑树一致）。 */
+.tchild {
+  margin-left:12px;
+  padding-left:0
+}
+/* ---- 预览：文件头（.pb-vh）+ 内容（.pb-view）---- */
+.pb-vh {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 0 6px;
+  margin-bottom:6px;
+  border-bottom:1px solid var(--line-soft);
+  font-size:10.5px;
+  color:var(--ink-3);
+  font-family:var(--mono);
+  flex-shrink:0;
+  min-width:0
+}
+.pb-vh-name {
+  color:var(--ink-1);
+  font-weight:600;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0
+}
+.pb-vh-kind {
+  flex-shrink:0;
+  font-size:9.5px;
+  padding:1px 6px;
+  border-radius:999px;
+  background:var(--hover-2);
+  color:var(--ink-3)
+}
+.pb-vh-warn {
+  color:var(--warn-ink);
+  flex-shrink:0
+}
+.pb-vh-sp {
+  flex:1
+}
+.pb-view {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  font-family:var(--mono);
+  /* 查看区**统一字号**：真源 = base_config 的 ui.viewer_font_px（下限 13.5px），
+     由 lib/viewerFont.js 写进 --viewer-font（挂 documentElement）⇒ 改一处全生效。 */
+  font-size:var(--viewer-font, 13.5px);
+  line-height:1.62;
+  color:var(--ink-2);
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-radius:var(--r-sm);
+  padding:8px 10px
+}
+/* 代码 / 文本：等宽 + 行号（不折行） */
+.pb-view.pb-code {
+  white-space:pre
+}
+.pb-view .ln {
+  display:block;
+}
+.pb-view .ln:hover {
+  background:var(--hover);
+}
+/* 行号 gutter + 高亮代码两列（同字体同行高 ⇒ 行对齐） */
+.pb-code-wrap {
+  display:flex;
+  gap:10px;
+  padding:8px 0
+}
+.pb-gutter {
+  flex:0 0 auto;
+  text-align:right;
+  color:var(--ink-4);
+  user-select:none;
+  padding-right:8px;
+  border-right:1px solid var(--line-soft)
+}
+.pb-gutter .ln {
+  display:block
+}
+.pb-code-body {
+  margin:0;
+  white-space:pre;
+  font:inherit;
+  flex:1;
+  min-width:0
+}
+/* markdown：交给 zone/shared/Markdown.jsx 渲染（标题/列表/表格/代码块/mermaid 图） */
+.pb-view.pb-md {
+  white-space:normal;
+  font-family:var(--ui);
+  font-size:var(--viewer-font, 13.5px);
+  line-height:1.7;
+  padding:12px 14px
+}
+/* 图片：居中自适应 */
+.pb-view.pb-imgbox {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+  background:var(--panel-sunken);
+  cursor:zoom-in
+}
+.pb-img {
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  transform-origin:center center;
+  transition:transform .12s ease
+}
+/* ---- v1.34.0：图片可**按住拖动平移** + **滚轮缩放** ----
+   user-select:none ⇒ 按住拖的是「图」不是「选中文字」；touch-action:none ⇒ 触摸也能拖。 */
+.pb-img, .pb-full-img {
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+  cursor:grab
+}
+.pb-img.dragging, .pb-full-img.dragging {
+  cursor:grabbing;
+  transition:none
+}
+/* ---- 图片工具条（文件头右侧的小号 / 全屏时的大号）---- */
+.pb-tools {
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  flex-shrink:0
+}
+.pb-tools button {
+  width:20px;
+  height:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:4px;
+  background:transparent;
+  color:var(--ink-3);
+  cursor:pointer
+}
+.pb-tools button:hover {
+  background:var(--hover);
+  color:var(--ink-1)
+}
+.pb-tools svg {
+  width:13px;
+  height:13px
+}
+.pb-tools-pct {
+  font-size:9.5px;
+  color:var(--ink-4);
+  font-family:var(--mono);
+  min-width:32px;
+  text-align:right
+}
+/* 全屏时的工具按钮（大号） */
+.pb-tools.big button {
+  width:32px;
+  height:32px;
+  border-radius:6px;
+  color:#e8ecf2
+}
+.pb-tools.big button:hover {
+  background:rgba(255,255,255,.14);
+  color:#fff
+}
+.pb-tools.big svg {
+  width:18px;
+  height:18px
+}
+.pb-tools.big .pb-tools-pct {
+  color:#c8cfda;
+  font-size:10.5px
+}
+/* ---- 全屏图片查看器（覆盖整个窗口）---- */
+.pb-full {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(8,10,14,.82);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:auto
+}
+.pb-full-img {
+  transform-origin:center center;
+  transition:transform .12s ease;
+  box-shadow:0 18px 60px rgba(0,0,0,.55)
+}
+/* 工具行：**屏幕中下方**，半透明底，图标按钮居中 */
+.pb-full-bar {
+  position:fixed;
+  left:50%;
+  bottom:56px;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:10px;
+  background:rgba(20,22,28,.55);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(6px)
+}
+.pb-full-close {
+  width:32px;
+  height:32px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:none;
+  border-radius:6px;
+  background:transparent;
+  color:#e8ecf2;
+  cursor:pointer
+}
+.pb-full-close:hover {
+  background:rgba(255,255,255,.14)
+}
+.pb-full-close svg {
+  width:18px;
+  height:18px
+}
+/* 空态 / 错误态：居中一行说明 */
+.pb-view.pb-plain {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  white-space:normal;
+  font-family:var(--ui)
+}
+.pb-empty {
+  padding:16px 8px;
+  text-align:center;
+  font-size:12px;
+  color:var(--ink-3);
+  line-height:1.7;
+}
+.pb-note {
+  font-size:11px;
+  color:var(--ink-3);
+  line-height:1.7;
+  margin-top:8px;
+  padding:7px 9px;
+  background:var(--panel-sunken);
+  border-radius:var(--r-sm);
+  flex-shrink:0
+}
+.pb-note code {
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--accent-ink);
+}
+.pb-gap {
+  margin:8px 8px;
+  padding:7px 10px;
+  border-radius:var(--r-sm);
+  background:var(--warn-soft);
+  color:var(--warn-ink);
+  font-size:11.5px;
+  line-height:1.55;
+}
+
+/* ---- v1.34.4：窄档 ⇒ 右侧文件树列收成「抽屉」----
+   面板可用宽度窄于 PB_DRAWER_MAX_W（lib/pbLayout.js）时：
+   · .pb-tree 脱离常驻右列 → 绝对定位浮在预览区之上，收起时translateX(100%)滑出面板；
+   · 鼠标移到右缘（.pb-edge）⇒ 抽屉滑出；选中打开文件 ⇒ 自动收起。 */
+.pb-narrow .pb-tree {
+  position:absolute;
+  right:0;
+  top:0;
+  bottom:0;
+  width:220px;
+  z-index:6;
+  background:var(--panel-alt);
+  border-left:1px solid var(--line-soft);
+  box-shadow:-10px 0 22px rgba(0,0,0,.32);
+  transform:translateX(100%);
+  transition:transform .18s ease;
+  padding-left:8px
+}
+.pb-narrow .pb-tree.pb-drawer-open {
+  transform:translateX(0)
+}
+/* 右缘热区：窄档才渲染（宽档时右列本来就在那儿，不需要）。 */
+.pb-edge {
+  position:absolute;
+  right:0;
+  top:0;
+  bottom:0;
+  width:12px;
+  z-index:5;
+  cursor:pointer;
+  background:transparent;
+  transition:background .13s
+}
+.pb-edge:hover {
+  background:linear-gradient(to left, var(--accent-soft), transparent)
+}
+}

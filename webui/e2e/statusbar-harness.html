@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StatusBar harness</title>
+  <style>
+    /* 顶栏有固定高度（var(--crumb-h)），页面要给足高度 */
+    html, body { margin: 0; height: 100%; background: #1b1b1f; }
+    #root { height: 100%; }
+    .case { margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./statusbar-harness.jsx"></script>
+</body>
+</html>

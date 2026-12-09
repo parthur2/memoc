@@ -1,0 +1,57 @@
+{
+  "default_model_id": "local",
+  "models": {
+    "local": {
+      "baseurl": "http://127.0.0.1:8091/v1",
+      "modelid": "qwen27B",
+      "apikey": "",
+      "api_type": "openai"
+    },
+    "minimax": {
+      "baseurl": "https://api.minimax.cn/v1",
+      "modelid": "MiniMax-M3",
+      "apikey": "sk-cp-roYBOhggvc7KV5Es44wlvylsJ5dNMyk2jroJ3Rq74u1BQMhC0k8AUkkvHd_mked9k-mnsNmGLIrdn_H-Cwv2Sp4NkGoCoVLhrbRzI3EiQN_C0VowzkGVjqY",
+      "api_type": "openai"
+    }
+  },
+  "parallel_tool_calls": true,
+  "max_tool_calls": 8,
+  "mcp_server": "mcp_server.exe",
+  "timeout_sec": 60,
+  "max_rounds": 999,
+  "max_steps_per_round": 8,
+  "stop_on_fail": false,
+  "tools": {
+    "file": {
+      "read": {
+        "per_page": 500,
+        "max_chars": 256
+      },
+      "write": {
+        "max_write_chars": 50
+      }
+    }
+  },
+  "guard": {
+    "enabled": true,
+    "min_section_chars": 80,
+    "max_number_of_cycles": 6,
+    "min_text_chars": 512,
+    "tool_cycle_max": 5,
+    "tool_group_cycle_max": 5,
+    "tool_max_consecutive_errors": 5,
+    "warn_threshold": 5,
+    "log_path": "llm.loop.log",
+    "loop_exit_threshold": 5
+  },
+  "llmlog": {
+    "trace": true,
+    "tool": false,
+    "request": true,
+    "response": false,
+    "content": true,
+    "msg": true,
+    "loop": true,
+    "warn": true
+  }
+}

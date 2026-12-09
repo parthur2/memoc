@@ -1,0 +1,53 @@
+// zone-bands.scss —— 桌面端 11 带里的 Z1/Z2/Z3/Z4/Z5/Z6/Z7 样式（**入口**）。
+//
+// 🔴 来源 = 设计稿 doc/memoc_layout-mockup-2026-10-09.html 的 <style>，**成段移植**，
+//    选择器不改名（便于与设计稿逐字对照 / diff）。
+//    设计稿里的通用名（.main/.col/.tab/.chip/.msg…）靠 `.z-shell` 前缀做作用域隔离，
+//    不会泄漏到全局（本项目全局样式 = Tailwind + main.scss）。
+//
+// ⚠ 单文件 30KB 红线 ⇒ 规则按段拆到 ./bands/*.scss：
+//    · .z-shell 内的段包成 mixin —— 保住嵌套语义（& 仍指向 .z-shell）；
+//    · 带外的段同样是 mixin —— @use 的模块 CSS 一定排在当前文件规则之前，
+//      直接 @use 会把顺序颠倒 ⇒ 用 @include 才能保住原始输出顺序。
+// ⚠ 顺序即输出顺序：改 @include 顺序 = 改 CSS 优先级。
+//
+// 已排除的设计稿专用段（不属于产品）：区域标注层 / 规格区 / 布局模式开关 / 折叠演示 / 窄窗防溢出。
+// 尺寸（设计稿 :root 真源）：--bar-h 44（Z-app） · --side-w 220（Z0，用户 2026-10-21 从 268 收窄）
+//   · --crumb-h 38（Z1/Z2）
+//   · Z4 26 · Z6 24 · --z7-w 45（Z7，用户 2026-10-22 从 52 收窄） · Z3 左右 60:40、右侧上下 50:50
+// 颜色：全部走 zone.scss 已定义的 CSS 变量（--panel/--line/--ink-*/--accent-*/--ok/--warn/--danger），
+//   本文件不引入新颜色、不出现 #rrggbb 硬编码（与 zone.scss 的约定一致）。
+
+@use './bands/shell_a' as *;
+@use './bands/shell_b' as *;
+@use './bands/shell_c' as *;
+@use './bands/shell_d' as *;
+@use './bands/shell_e' as *;
+@use './bands/logsub' as *;
+@use './bands/logheat' as *;
+@use './bands/agentbar' as *;
+@use './bands/toolcard' as *;
+@use './bands/markdown' as *;
+@use './bands/home' as *;
+@use './bands/auxarea' as *;
+@use './bands/pb' as *;
+@use './bands/codehl' as *;
+@use './bands/errguard' as *;
+
+.z-shell {
+  @include shell_a;
+  @include shell_b;
+  @include shell_c;
+  @include shell_d;
+  @include shell_e;
+  @include logsub;
+  @include logheat;
+  @include agentbar;
+  @include toolcard;
+  @include markdown;
+}
+@include home;
+@include auxarea;
+@include pb;
+@include codehl;
+@include errguard;

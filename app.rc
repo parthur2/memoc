@@ -1,0 +1,27 @@
+// app.rc —— 版本信息（FileDescription 是任务管理器组名的来源）+ 图标 + 视觉样式
+#pragma code_page(65001)
+
+// 应用图标(多分辨率 16/24/32/48/64/128/256)
+1 ICON "app.ico"
+
+1 VERSIONINFO
+FILEVERSION     0,4,1,0
+PRODUCTVERSION  0,4,1,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404b0"
+    BEGIN
+      VALUE "FileDescription", "memoc"
+      VALUE "ProductName",     "memoc"
+      VALUE "FileVersion",     "0.4.1.0"
+      VALUE "ProductVersion",  "0.4.1.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0804, 1200
+  END
+END
+
+1 24 "app.manifest"

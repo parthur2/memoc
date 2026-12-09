@@ -1,0 +1,11 @@
+// zone.scss —— zone 组件样式（Z-app / Z0 Rail / Overlay）的**入口**。
+// 规则按段拆到 ./zone/*.scss（token 清单见 zone/tokens.scss）；本文件只做 @use 聚合。
+// ⚠ 顺序即输出顺序：改 @use 顺序 = 改 CSS 优先级。
+
+@use './zone/tokens';
+@use './zone/appbar';
+@use './zone/rail';
+@use './zone/tasks';
+@use './zone/pages';
+@use './zone/runtime';
+@use './zone/skill';

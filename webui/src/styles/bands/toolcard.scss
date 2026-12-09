@@ -1,0 +1,532 @@
+// bands/toolcard —— 对话区工具卡片（.tc-*）
+// 样式真源 = doc/mockups/toolcard-showcase.html（MemoChat 的 ToolCard 稿）：
+//   该稿的 .tc-* 规则**逐条抄自** memochat 的 src/styles/tool-card.css，
+//   本文件把同一套语义移植到 memoc 的 CSS 变量体系（--line / --ink-* / --accent-* …）。
+// 交互要点（用户要求）：
+//   · hover 字体变色      —— .tc-head:hover 的字色
+//   · 点击展开 / 收缩     —— 卡头可点，展开体 .tc-body
+//   · diff 查看（± 行数） —— .tc-diff 逐行块 + 卡头 +N / −M
+//
+// ⚠ 卡左侧色条 / 图标统一用中性色（--ink-4），不按工具类别分色。
+
+@mixin toolcard {
+/* ===== 卡壳：左侧 2px 域色条 + 细边框 ===== */
+.tc {
+  position:relative;
+  width:100%;
+  min-width:0;
+  margin:2px 0;
+}
+.tc::before {
+  // content:'';
+  // position:absolute;
+  // left:0;
+  // top:3px;
+  // bottom:3px;
+  // width:2px;
+  // border-radius:2px;
+  // // background:var(--ink-4);
+  // opacity:.85
+}
+.tc-running {
+  border-radius:var(--r-sm)
+}
+.tc-failed::before {
+  // background:var(--danger)
+}
+
+/* ===== 卡头（整行可点） ===== */
+.tc-head {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+  padding:3px 6px;
+  border:1px solid transparent;
+  border-radius:var(--r-sm);
+  background:transparent;
+  font-family:var(--ui);
+  font-size:12px;
+  color:var(--ink-2);
+  cursor:pointer;
+  user-select:none;
+  text-align:left;
+  transition:color .13s,background .13s
+}
+/* hover 字体变色（用户要求）：工具名变主色、摘要变亮、底色微亮 */
+.tc-head:hover {
+  color:var(--ink-1);
+  background:var(--hover)
+}
+.tc-head:hover .tc-head-name {
+  color:var(--accent-ink)
+}
+.tc-head:hover .tc-head-summary {
+  color:var(--ink-1)
+}
+.tc-head:focus-visible {
+  outline:1px solid var(--accent-line);
+  outline-offset:1px
+}
+.tc-head-icon {
+  flex:0 0 auto;
+  width:14px;
+  height:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink-4)
+}
+.tc-head-name {
+  flex:0 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--ink-1)
+}
+.tc-head-summary {
+  flex:1 1 0;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--ink-3)
+}
+.tc-delta {
+  flex:0 0 auto;
+  display:flex;
+  gap:5px;
+  font-family:var(--mono);
+  font-size:11px
+}
+.tc-badge {
+  flex:0 0 auto;
+  padding:1px 6px;
+  border-radius:var(--r-pill);
+  font-size:10.5px;
+  font-weight:600
+}
+.tc-badge-running {
+  background:var(--warn-soft);
+  color:var(--warn)
+}
+.tc-badge-failed {
+  background:var(--danger-soft);
+  color:var(--danger)
+}
+.tc-time {
+  flex:0 0 auto;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-4)
+}
+/* 轮次徽标（子 Agent 调度卡：这些子 Agent 一共跑了多少轮） */
+.tc-rounds {
+  flex:0 0 auto;
+  padding:1px 5px;
+  border-radius:var(--r-pill);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-family:var(--mono);
+  font-size:10px;
+  white-space:nowrap
+}
+/* token / 输出速度徽标（调度工具卡与子 Agent 头共用） */
+.tc-tokens,
+.tc-tps {
+  flex:0 0 auto;
+  padding:1px 5px;
+  border-radius:var(--r-pill);
+  background:var(--panel-sunken);
+  color:var(--ink-3);
+  font-family:var(--mono);
+  font-size:10px;
+  white-space:nowrap
+}
+.tc-head-toggle {
+  flex:0 0 auto;
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  color:var(--ink-4);
+  transform:rotate(90deg);
+  transition:transform .15s
+}
+.tc-open .tc-head-toggle {
+  transform:rotate(-90deg)
+}
+
+/* ===== 展开体（卡内硬限高 300px，超出卡内滚动） ===== */
+.tc-body {
+  width:100%;
+  min-width:0;
+  margin-top:3px;
+  border:1px solid var(--line-soft);
+  border-radius:var(--r-xs);
+  max-height:300px;
+  overflow-y:auto;
+  background:var(--panel)
+}
+.tc-body-inner {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  padding:6px
+}
+.tc-body::-webkit-scrollbar,
+.tc-shell-pre::-webkit-scrollbar,
+.tc-diff-body::-webkit-scrollbar,
+.tc-args::-webkit-scrollbar {
+  width:8px;
+  height:8px
+}
+.tc-body::-webkit-scrollbar-thumb,
+.tc-shell-pre::-webkit-scrollbar-thumb,
+.tc-diff-body::-webkit-scrollbar-thumb,
+.tc-args::-webkit-scrollbar-thumb {
+  background:var(--scroll);
+  border-radius:4px
+}
+
+/* ===== 输出块（命令类走终端样式，其余走文本块） ===== */
+.tc-shell {
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.tc-shell-head {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  padding:5px 9px;
+  border-bottom:1px solid var(--line-soft);
+  background:var(--panel-sunken)
+}
+.tc-shell-head-icon {
+  flex:0 0 auto;
+  width:14px;
+  height:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink-3)
+}
+.tc-shell-cmd {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--ink-1)
+}
+.tc-shell-body {
+  width:100%;
+  min-width:0
+}
+.tc-shell-pre {
+  margin:0;
+  max-height:200px;
+  overflow:auto;
+  padding:7px 9px;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.6;
+  color:var(--ink-2);
+  white-space:pre-wrap;
+  word-break:break-word
+}
+.tc-text-block {
+  width:100%;
+  min-width:0;
+  padding:7px 9px;
+  border-radius:var(--r-xs);
+  background:var(--panel-sunken);
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.6;
+  color:var(--ink-2);
+  white-space:pre-wrap;
+  word-break:break-word
+}
+/* 失败原因块（row.err）：与输出块分开 —— 输出是产物，原因是解释，混在一起看不清 */
+.tc-err-block {
+  color:var(--danger);
+  background:color-mix(in srgb, var(--danger) 10%, var(--panel-sunken));
+  border-left:2px solid var(--danger)
+}
+.tc-meter {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 9px;
+  border-top:1px solid var(--line-soft);
+  font-size:10.5px;
+  color:var(--ink-3)
+}.tc-meter-text {
+  flex:1 1 auto;
+  min-width:0
+}
+
+/* ===== diff 块（逐行增删） ===== */
+.tc-diff {
+  width:100%;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  overflow:hidden;
+  background:var(--panel)
+}
+.tc-diff-head {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  padding:5px 9px;
+  border-bottom:1px solid var(--line-soft);
+  background:var(--panel-sunken)
+}
+.tc-diff-op {
+  flex:0 0 auto;
+  padding:1px 6px;
+  border-radius:4px;
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:11px;
+  font-weight:500
+}
+.tc-diff-name {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--ink-1)
+}
+.tc-diff-stat {
+  flex:0 0 auto;
+  margin-left:auto;
+  display:flex;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:11.5px
+}
+.tc-diff-added {
+  color:var(--diff-add-fg);
+  font-weight:600
+}
+.tc-diff-removed {
+  color:var(--diff-del-fg);
+  font-weight:600
+}
+.tc-diff-size {
+  color:var(--ink-3)
+}
+.tc-diff-body {
+  width:100%;
+  min-width:0;
+  max-height:320px;
+  overflow:auto
+}
+.tc-diff-pre {
+  margin:0;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.6
+}
+.tc-diff-line {
+  display:flex;
+  align-items:flex-start
+}
+.tc-diff-lineno {
+  flex:0 0 auto;
+  width:36px;
+  text-align:right;
+  padding-right:8px;
+  color:var(--ink-4);
+  user-select:none
+}
+.tc-diff-prefix {
+  flex:0 0 auto;
+  width:12px;
+  opacity:.6
+}
+.tc-diff-text {
+  flex:1 1 0;
+  min-width:0;
+  white-space:pre;
+  padding-right:10px;
+  color:var(--ink-2)
+}
+.tc-diff-line-added {
+  background:var(--diff-add-bg)
+}
+.tc-diff-line-added .tc-diff-text {
+  color:var(--diff-add-fg)
+}
+.tc-diff-line-removed {
+  background:var(--diff-del-bg)
+}
+.tc-diff-line-removed .tc-diff-text {
+  color:var(--diff-del-fg)
+}
+
+/* ===== 入参 ===== */
+.tc-args-details {
+  min-width:0
+}
+.tc-args-details>summary {
+  cursor:pointer;
+  user-select:none;
+  font-size:11px;
+  color:var(--ink-3);
+  padding:2px 4px
+}
+.tc-args-details>summary:hover {
+  color:var(--ink-1)
+}
+.tc-args {
+  margin:0;
+  max-height:192px;
+  overflow:auto;
+  padding:6px 8px;
+  border-radius:var(--r-xs);
+  background:var(--panel-sunken);
+  font-family:var(--mono);
+  font-size:11px;
+  line-height:1.6;
+  color:var(--ink-2);
+  white-space:pre-wrap;
+  word-break:break-all
+}
+
+/* ===== 子 Agent 节点（调度工具卡内递归画子 Agent 的对话） ===== */
+.tc-subs {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  min-width:0
+}
+.tc-sub {
+  width:100%;
+  min-width:0;
+  padding:5px 7px;
+  border:1px solid var(--line-soft);
+  border-left:2px solid var(--accent-line);
+  border-radius:var(--r-xs);
+  background:var(--panel-sunken)
+}
+.tc-sub-head {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  margin-bottom:3px
+}
+.tc-sub-title {
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:500;
+  color:var(--ink-1)
+}
+.tc-sub-status {
+  flex:0 0 auto;
+  padding:1px 6px;
+  border-radius:var(--r-pill);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:10px
+}
+.tc-sub-empty {
+  font-size:11px;
+  color:var(--ink-4)
+}
+/* 子 Agent 的对话正文（bare 模式：只有 .mb，没有 .msg 外壳与头像列）
+   ⇒ 消息之间靠这里的下边距分开（原本由 .msg 的 margin-bottom 承担）。 */
+.tc-sub .mb {
+  margin-bottom:8px
+}
+.tc-sub .mw {
+  font-size:11px;
+  margin-bottom:4px
+}
+
+/* ===== 「展开全部 / 收起全部」按钮（在卡内、与「入参」同一区域，靠左） ===== */
+.tc-expandall {
+  display:flex;
+  justify-content:flex-start;
+  padding:2px 0 0
+}
+.tc-expandall-btn {
+  padding:2px 9px;
+  border:1px solid var(--line);
+  border-radius:var(--r-pill);
+  background:transparent;
+  font-family:var(--ui);
+  font-size:10.5px;
+  color:var(--ink-3);
+  cursor:pointer;
+  transition:color .13s,background .13s,border-color .13s
+}
+.tc-expandall-btn:hover {
+  color:var(--ink-1);
+  background:var(--hover);
+  border-color:var(--line-soft)
+}
+.tc-expandall-btn:focus-visible {
+  outline:1px solid var(--accent-line);
+  outline-offset:1px
+}
+
+/* ===== 超长文本「按页展开」按钮组（长输出默认只渲染第一页，全文不进 DOM） ===== */
+.lt-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:2px 0
+}
+.lt-actions .lt-more {
+  margin:0
+}
+.lt-more {
+  display:inline-block;
+  margin:4px 0 2px;
+  padding:1px 9px;
+  border:1px solid var(--line);
+  border-radius:var(--r-pill);
+  background:var(--panel-sunken);
+  font-family:var(--ui);
+  font-size:10.5px;
+  color:var(--ink-3);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color .13s,background .13s,border-color .13s
+}
+.lt-more:hover {
+  color:var(--ink-1);
+  background:var(--hover);
+  border-color:var(--line-soft)
+}
+.lt-more:focus-visible {
+  outline:1px solid var(--accent-line);
+  outline-offset:1px
+}
+}

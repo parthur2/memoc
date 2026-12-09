@@ -1,0 +1,76 @@
+// 设置对话框（components/settings/**）的样式：类名沿用 memochat 的 sd-* 命名，
+// 颜色全部走 zone.scss 定义的 CSS 变量（本文件自身不引入新颜色）。
+// 🔴 放在这里而不是组件里 import：与 zone.scss 同口径 —— 样式引入不与
+//    「哪个组件活着」耦合（历史上 Rail 是死代码 ⇒ 整套 token 没进构建产物）。
+// @use 必须在其它规则之前，故置于 @tailwind 之上。
+@use './settings.scss';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// ============================================================
+// AI 编辑器皮肤（Agent Editor）——深色编辑器工作台
+// 世界：AI 代码编辑器 / agent 工作台。材质：编辑器面板、代码区、
+// 侧栏、命令条、状态栏。配色：近黑基底 + 编辑器蓝主色 + 青强调。
+// ============================================================
+$bg:        #0b0e14;                 // 最底（窗口底色）
+$panel:     rgba(15, 19, 27, 0.72);  // 面板（CEF 毛玻璃）
+$panel-2:   #131823;                 // 侧栏 / 卡片实底
+$border:    rgba(255, 255, 255, 0.07);
+$border-2:  rgba(255, 255, 255, 0.11);
+$fg:        #e6e9ef;
+$fg-dim:    #8a93a3;
+$accent:    #4f8cff;                 // 编辑器蓝（主色）
+$accent2:   #22d3ee;                 // 青（强调）
+$ok:        #34d399;
+$warn:      #fbbf24;
+$err:       #f87171;
+
+// ===== base =====
+@layer base {
+  // 🔴 根级永不出滚动条（2026-10-12 用户报「右侧滚动条还是出现了」）：
+  //   桌面 app 的外壳 = html/body/#root 全部 overflow:hidden —— 文档级滚动一律禁止，
+  //   滚动只归内部容器（.z-rail-body / .sd-page-scroll / 消息流等 overflow-y:auto 处）。
+  //   不加这条时，任何子内容溢出 1px（absolute 后代、100vh 边缘、字体行盒）都会
+  //   让 document 长出右侧滚动条。副作用核过：全仓唯一的 scrollIntoView 在
+  //   CommandPalette 自己的滚动列表内；modal/dropdown 是 position:fixed，不受影响。
+  html, body, #root { height: 100%; overflow: hidden; }
+  body { margin: 0; background: transparent; color: $fg; } // CEF 透明，透出亚克力
+  * { box-sizing: border-box; }
+  ::selection { background: rgba(79, 140, 255, 0.35); }
+}
+
+// ===== 编辑器皮肤 =====
+@layer components {
+
+
+
+  // 左侧活动栏（icon 竖条）
+
+  // 侧栏
+
+  // 主区 / 对话根：只剩**方向**这一条还在起作用 —— 11 带壳体把它们的方向定义在
+  // styles/zone-bands.scss 里（.z-shell .main 是 row：.col ‖ Z7；.z-shell .msg 是 row：头像 ‖ 正文），
+  // 而 flex-direction 只在本文件出现过，故 zone-bands 里显式补了 row（见该文件「同名冲突」段）。
+  // 保留这两条基线，删掉的是旧壳专有的 .msg.user / .msg.assistant / .msg-bubble / .typing。
+  .main { @apply flex-1 min-w-0 flex flex-col; }
+  .msg { @apply flex flex-col; }
+
+  // 编辑器标签（tab）
+  .editor-tabs { @apply flex items-center h-9 px-2 gap-1 shrink-0 bg-black/20 border-b border-white/5; }
+  .editor-tab {
+    @apply flex items-center gap-1.5 px-3 h-7 text-xs rounded-md text-slate-400;
+  }
+  .editor-tab.active { @apply bg-white/10 text-slate-100; }
+
+  // 进程树
+  .proc-tree { @apply text-xs; }
+  .proc-row  { @apply flex items-center gap-1.5 py-0.5 px-1 rounded-md hover:bg-white/5; }
+  .proc-toggle { @apply w-4 text-slate-500 text-center select-none shrink-0; }
+  .proc-leaf   { @apply text-slate-600; }
+  .proc-dot    { @apply w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0; }
+  .proc-name   { @apply text-slate-200 font-medium; }
+  .proc-pid    { @apply text-slate-500 ml-1; }
+  .proc-mem    { @apply ml-auto text-slate-500; }
+}

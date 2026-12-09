@@ -1,0 +1,9 @@
+# 这几个文件的 blob 是 LF：检出时若被 core.autocrlf 转成 CRLF，字节数会越过
+# AGENTS.md 的 30KB 红线（30720 字节）⇒ 固定 LF（入库与检出都不做 EOL 转换）。
+# 判据：blob 字节数 + 行数 > 30720 的自研代码文件。
+webui/src/components/zone/rail/Rail.jsx text eol=lf
+test/scripts/subagent_link/subagent_link_test.cpp text eol=lf
+test/scripts/subagent_link/subagent_link_fallback_test.cpp text eol=lf
+scripts/build.sh text eol=lf
+test/scripts/linux_smoke.sh text eol=lf
+test/scripts/cdp_page_probe.mjs text eol=lf

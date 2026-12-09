@@ -1,0 +1,79 @@
+// zone/appbar —— 图标 / 状态点 / AppBar / 命令面板 / 窗口按钮。
+// 从 zone.scss 拆出（单文件 30KB 红线）：规则逐行原样搬。
+
+.z-ic { display: block; flex-shrink: 0; }
+
+.z-dot {
+  width: 13px; height: 13px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; line-height: 1; color: var(--ink-4);
+}
+.z-dot.run { color: var(--accent); animation: z-pulse 1.4s ease-in-out infinite; }
+.z-dot.queue { color: var(--warn); }
+.z-dot.idle { color: var(--ok); }
+.z-dot.err { color: var(--danger); }
+.z-dot.closed { color: var(--ink-4); }
+@keyframes z-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .z-dot.run { animation: none; } }
+
+// ===================== Z-app 应用栏 =====================
+// D55（2026-10-11 实测修复）：原来用 `grid-template-columns: 1fr auto 1fr`，但 JSX 里只有
+//   **2 个子元素**（D49 删了中间 mode 段）⇒ .z-appbar-r 落进第 2 列 `auto`（内容宽），
+//   第 3 列 `1fr` 整片空着 —— 实测 close 按钮右缘 835 / bar 右缘 1280，**右边空了 445px**，
+//   三按钮根本没靠右。改 flex + margin-left:auto（对子元素数量不敏感），右 padding 归零。
+.z-appbar {
+  height: var(--bar-h); flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 0 0 12px; background: var(--panel); border-bottom: 1px solid var(--line);
+  user-select: none; -webkit-app-region: drag; font-family: var(--ui); position: relative; z-index: 20;
+}
+.z-appbar button, .z-appbar input { -webkit-app-region: no-drag; }
+.z-appbar-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
+/* margin-left:auto 把右组推到最右（替代原 grid 的第 3 列 1fr） */
+.z-appbar-r { display: flex; align-items: center; gap: 4px; justify-content: flex-end; min-width: 0; margin-left: auto; }
+.z-mac-dots { display: flex; gap: 6px; flex-shrink: 0; }
+.z-mac-dot { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.z-mac-dot.close { background: #ff5f57; }
+.z-mac-dot.min { background: #febc2e; }
+.z-mac-dot.max { background: #28c840; }
+.z-logo {
+  width: 24px; height: 24px; border-radius: 7px; background: var(--brand-grad); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0;
+}
+.z-appbar-name { font-size: 13px; font-weight: 600; color: var(--ink-1); white-space: nowrap; }
+.z-appbar-ws { color: var(--ink-3); font-weight: 400; }
+.z-vdiv { width: 1px; height: 16px; background: var(--line); margin: 0 4px; flex-shrink: 0; }
+
+.z-ibtn {
+  width: 30px; height: 30px; border: none; background: transparent; color: var(--ink-2);
+  border-radius: var(--r-sm); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: .13s;
+}
+.z-ibtn:hover { background: var(--panel-sunken); color: var(--ink-1); }
+.z-ibtn.on { background: var(--accent-soft); color: var(--accent-ink); }
+
+.z-mode { display: flex; gap: 2px; padding: 3px; justify-self: center; background: var(--panel-sunken); border-radius: var(--r-sm); }
+.z-mode button {
+  border: none; background: transparent; padding: 5px 14px; border-radius: 6px; font-family: var(--ui);
+  font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: .13s;
+}
+.z-mode button.on { background: var(--raised); color: var(--ink-1); box-shadow: var(--sh-1); }
+
+.z-cmdk {
+  display: flex; align-items: center; gap: 7px; padding: 5px 8px 5px 10px; border: 1px solid var(--line);
+  border-radius: var(--r-sm); background: var(--panel-alt); color: var(--ink-3); font-size: 11.5px;
+  cursor: pointer; transition: .13s; font-family: var(--ui); white-space: nowrap; max-width: 260px;
+}
+.z-cmdk:hover { border-color: var(--accent-line); color: var(--accent-ink); background: var(--raised); }
+.z-cmdk-label { overflow: hidden; text-overflow: ellipsis; }
+.z-cmdk-keys { display: flex; gap: 2px; margin-left: 4px; }
+.z-cmdk kbd {
+  font-family: var(--mono); font-size: 10px; padding: 1px 4px; border: 1px solid var(--line);
+  border-radius: 4px; background: var(--raised); color: var(--ink-3);
+}
+.z-wbtn { width: 42px; height: var(--bar-h); border: none; background: transparent; color: var(--ink-2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .13s; }
+.z-wbtn:hover { background: var(--panel-sunken); color: var(--ink-1); }
+.z-wbtn.close:hover { background: var(--danger-solid); color: #fff; }
+
+// ===================== Z0 Rail =====================

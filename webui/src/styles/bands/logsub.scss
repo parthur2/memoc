@@ -1,0 +1,166 @@
+// bands/logsub —— Z2「日志」页的**子 Agent 区块**样式（挂在派生它的那一轮之下）。
+// 与对话区工具卡的 .tc-sub 同色系（accent 描边 + sunken 底）⇒ 两处一眼看出是同一类东西。
+// 规则逐行原样写，包在 mixin 里（被 include 进 .z-shell 时 & 指向 .z-shell）。
+
+@mixin logsub {
+/* ---- 子 Agent 区块（父调度调用派生出的那些子 Agent）---- */
+.lt-sas {
+  margin:4px 0 8px;
+  border-left:2px solid var(--accent-line);
+  padding-left:10px
+}
+.lt-sas.orphan {
+  margin:10px 20px 0 26px
+}
+.lt-sash {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 0 3px;
+  font-size:11px;
+  color:var(--ink-3)
+}
+.lt-sash .lb {
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:600;
+  color:var(--accent-ink)
+}
+.lt-sash .cnt {
+  margin-left:auto;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-4)
+}
+/* ---- 单个子 Agent 的卡片 ---- */
+.lt-sa {
+  border:1px solid var(--line-soft);
+  border-left:2px solid var(--accent-line);
+  border-radius:var(--r-xs);
+  background:var(--panel-sunken);
+  margin:5px 0 8px;
+  overflow:hidden
+}
+.lt-sa.alert {
+  border-left-color:var(--danger)
+}
+.lt-sah {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 9px;
+  min-width:0
+}
+.lt-said {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-4);
+  flex-shrink:0
+}
+.lt-satitle {
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-1);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0
+}
+.lt-sast {
+  font-family:var(--mono);
+  font-size:10px;
+  border-radius:var(--r-pill);
+  padding:1px 7px;
+  flex-shrink:0;
+  border:1px solid transparent;
+  color:var(--ink-3)
+}
+.lt-sast.done {
+  color:#8fe3b4;
+  background:var(--ok-soft);
+  border-color:rgba(62,207,122,.4)
+}
+.lt-sast.failed {
+  color:#f7a3a8;
+  background:var(--danger-soft);
+  border-color:var(--danger-line)
+}
+.lt-sast.running {
+  color:var(--accent-ink);
+  background:var(--accent-soft);
+  border-color:var(--accent-line)
+}
+.lt-sast.interrupted {
+  color:#f3cd8b;
+  background:var(--warn-soft);
+  border-color:rgba(224,163,60,.45)
+}
+.lt-sastat {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-4);
+  flex-shrink:0
+}
+.lt-sab {
+  padding:0 9px 8px 9px;
+  border-top:1px solid var(--line-soft)
+}
+/* ---- 子 Agent 自己的轮次（轮号空间独立 ⇒ 用 sr 前缀，避免与主会话的 rN 撞车）---- */
+.lt-sar {
+  margin:6px 0 0 12px;
+  border-left:1px dashed var(--line-strong);
+  padding-left:11px
+}
+.lt-sarh {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 0 2px
+}
+.lt-sarno {
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--accent-ink)
+}
+.lt-sarb {
+  padding:1px 0 4px
+}
+/* ---- 左栏「子 Agent」分组 ---- */
+.ni-sub .sd {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  flex-shrink:0;
+  background:var(--ink-4)
+}
+.ni-sub .sd.done {
+  background:var(--ok)
+}
+.ni-sub .sd.failed {
+  background:var(--danger);
+  box-shadow:0 0 0 3px var(--danger-soft)
+}
+.ni-sub .sd.running {
+  background:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft)
+}
+.ni-sub .sd.interrupted {
+  background:var(--warn)
+}
+.ni-sub .st {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:118px
+}
+.ni-sub.alert {
+  color:#f7a3a8
+}
+/* 轮次行上的「这一轮派生了 N 个子 Agent」标记 */
+.ni-round .sb {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--accent-ink)
+}
+}

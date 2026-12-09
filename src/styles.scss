@@ -1,0 +1,47 @@
+// styles.scss — 全局样式表（支持 SCSS 变量、嵌套、class）
+$primary: #3B82F6;
+$radius: 8px;
+
+.card {
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  margin: 8px;
+
+  .title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #FFFFFF;
+  }
+  .desc {
+    font-size: 14px;
+    color: #999999;
+    margin-top: 4px;
+  }
+}
+
+.btn-primary {
+  padding: 10px 20px;
+  background: $primary;
+  color: #FFFFFF;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.btn-ghost {
+  padding: 10px 20px;
+  background: transparent;
+  color: #FFFFFF;
+  border-width: 1;
+  border-color: #555555;
+  border-radius: 6px;
+}
+
+.input-field {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border-width: 1;
+  border-color: #555555;
+  border-radius: 6px;
+  font-size: 14px;
+}

@@ -1,0 +1,83 @@
+// zone/pages —— 设置控件 / 缺口横幅 / 首屏失败条 / ProjectView / TrashView / SweepButton。
+// 从 zone.scss 拆出（单文件 30KB 红线）：规则逐行原样搬。
+
+/* 设置表单控件（右侧对齐）；数值/文本框与分段单选共用一套。 */
+.z-set-row .z-seg, .z-set-row .z-num, .z-set-row > .z-btn { margin-left: auto; }
+.z-num {
+  width: 132px; padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  background: var(--panel); color: var(--ink-1); font-family: var(--mono); font-size: 12px; outline: none;
+}
+.z-num:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.z-num:disabled, .z-set-row .z-seg button:disabled { opacity: .5; cursor: not-allowed; }
+.z-set-act { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.z-set-act .z-set-note { margin-top: 0; }
+.z-set-f { display: flex; align-items: center; gap: 8px; width: 100%; }
+.z-set-f .sp { flex: 1; }
+.z-set-err { font-size: 11.5px; color: var(--danger); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.z-set-ok { font-size: 11.5px; color: var(--ok); }
+/* 后端未实现的缺口横幅：可见、可重试、不静默（本仓「界面不许说谎」口径）。 */
+.z-set-gap {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  margin-bottom: 16px; padding: 10px 12px;
+  background: var(--panel-sunken); border: 1px solid var(--danger-line); border-radius: var(--r-sm);
+}
+.z-set-gap b { font-size: 12px; color: var(--danger); }
+.z-set-gap span { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+.z-set-gap code { font-family: var(--mono); font-size: 11px; }
+.z-set-gap-hint { color: var(--ink-3) !important; }
+.z-set-gap .z-btn { margin-top: 4px; }
+/* Z0 Rail：首屏拉取失败条。
+   ⚠ 这不是设计稿的带 —— 设计稿没画「项目列表拉取失败」这个状态。但它必须可见：
+   拉取失败时若只显示空列表，用户会以为项目全没了（本项目「误导性失败比没失败更贵」的口径）。 */
+.z-rail-err {
+  margin: 6px 8px; padding: 6px 8px; border-radius: var(--r-xs);
+  background: var(--warn-soft); color: var(--warn-ink);
+  font-size: 11.5px; line-height: 1.5; word-break: break-word;
+}
+.z-addform { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel-alt); }
+.z-addform-h { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 9px; }
+.z-field { margin-bottom: 9px; }
+.z-field > label { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 4px; }
+.z-field input { width: 100%; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--panel); color: var(--ink-1); font-family: var(--ui); font-size: 12.5px; outline: none; }
+.z-field input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.z-field-row { display: flex; gap: 6px; }
+.z-addform-actions { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+/* ===================== ProjectView（设计稿 §5.6） ===================== */
+.pv-meta { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.pv-meta li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 10px; background: var(--panel-alt); border: 1px solid var(--line-soft); border-radius: var(--r-sm); }
+.pv-meta li > label { flex-shrink: 0; width: 52px; font-size: 11.5px; color: var(--ink-3); }
+.pv-meta li > span { font-size: 12.5px; color: var(--ink-1); }
+.pv-path { font-family: var(--mono); font-size: 11px !important; color: var(--ink-2) !important; word-break: break-all; min-width: 0; }
+.pv-gap { margin-left: auto; font-size: 11px !important; color: var(--ink-3) !important; }
+.pv-err { font-size: 11.5px; color: var(--danger); margin: 0 0 10px; }
+.pv-acts { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.pv-acts .sp { flex: 1; }
+.pv-gap-note { font-size: 11px; color: var(--ink-4); }
+.pv-sess-h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 8px 0; }
+.pv-n { font-size: 10.5px; font-weight: 500; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+.pv-sess { border: 1px solid var(--line-soft); border-radius: var(--r-sm); overflow: hidden; }
+.pv-row { display: grid; grid-template-columns: 52px 1fr 52px 140px 40px; align-items: center; gap: 8px; padding: 7px 10px; font-size: 12px; color: var(--ink-2); }
+.pv-row + .pv-row { border-top: 1px solid var(--line-soft); }
+.pv-row.head { font-size: 11px; color: var(--ink-3); background: var(--panel-alt); font-weight: 600; }
+.pv-row[role="button"] { cursor: pointer; }
+.pv-row[role="button"]:hover { background: var(--hover); }
+.pv-id { font-family: var(--mono); color: var(--ink-3); }
+.pv-ttl { color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-empty { padding: 14px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+/* ===================== TrashView（回收站：后端未实现，如实呈现） ===================== */
+.tr-need { margin-top: 4px; padding: 10px 12px; background: var(--panel-alt); border: 1px solid var(--line-soft); border-radius: var(--r-sm); }
+.tr-need-h { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+.tr-need-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.tr-need-list li { font-size: 12px; color: var(--ink-2); }
+.tr-need-list code { font-family: var(--mono); font-size: 11.5px; color: var(--accent-ink); }
+
+/* ===================== SweepButton（立即清扫，M11 / §5.5 / §5.6） ===================== */
+/* 后端 sweep_now 真扫：无预估接口 ⇒ 两步确认，扫完回报真实删除条数。 */
+.sweep { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sweep-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sweep-warn { font-size: 11.5px; color: var(--warn-ink); max-width: 360px; line-height: 1.5; }
+.sweep-note { font-size: 11.5px; color: var(--ink-3); }
+.sweep-ok { font-size: 11.5px; color: var(--ok); }
+.sweep-err { font-size: 11.5px; color: var(--danger); }

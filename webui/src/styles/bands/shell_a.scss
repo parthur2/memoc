@@ -1,0 +1,326 @@
+// bands/shell_a —— Z-app 外框 + Z1 StatusBar + Z2 TabBar + Conv 滚动。
+// 从 zone-bands.scss 拆出（单文件 30KB 红线）：规则逐行原样搬，包在 mixin 里。
+// mixin 的作用 = 保住「被 include 进 .z-shell」时的嵌套语义（& 指向 .z-shell）。
+
+@mixin shell_a {
+  // 壳体外框（Z-app 之下、Z6 之上）：纵向 flex
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--app-bg);
+  color: var(--ink-1);
+  font-family: var(--ui);
+  // 设计稿的 .frame 是定位上下文（.toast 是 position:absolute 相对它）；
+  // 本壳里 .frame 的等价物是 .z-shell，缺这条 .toast 会飘到 <html> 定位。
+  position: relative;
+  /* ==== 壳体外框（设计稿「窗口外框」节 .body；此处按需改名）==== */
+  .z-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  /* ==== 中央列 ==== */
+
+.main {
+  flex:1;
+  display:flex;
+  min-width:0;
+  background:var(--panel)
+}
+.col {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0
+}
+/* ---- Z1 StatusBar ---- */
+.ae-topbar {
+  height:var(--crumb-h);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 10px 0 13px;
+  background:var(--panel-alt);
+  border-bottom:1px solid var(--line)
+}
+.ae-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--ok);
+  flex-shrink:0
+}
+.ae-dot.running {
+  background:var(--accent);
+  animation:ae-pulse 1.4s ease-in-out infinite
+}
+.ae-dot.failed {
+  background:var(--danger)
+}
+@keyframes ae-pulse {
+  0%,100% {
+  opacity:1
+}
+50% {
+  opacity:.3
+}
+
+}
+.ae-title {
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink-1);
+  flex-shrink:0;
+  max-width:360px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.ae-chip {
+  flex-shrink:0;
+  font-size:11px;
+  padding:1.5px 8px;
+  border-radius:var(--r-pill);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  border:1px solid var(--accent-line)
+}
+.ae-meta {
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+/* ---- Z2 TabBar ---- */
+.ae-tabs {
+  height:var(--crumb-h);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:0 10px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line)
+}
+.tab {
+  border:none;
+  background:transparent;
+  padding:5px 11px;
+  border-radius:var(--r-sm);
+  font-family:var(--ui);
+  font-size:12px;
+  color:var(--ink-2);
+  cursor:pointer;
+  transition:.13s;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:6px
+}
+.tab:hover {
+  background:var(--panel-sunken)
+}
+.tab.on {
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-weight:600
+}
+.tab .num {
+  font-family:var(--mono);
+  font-size:10px;
+  padding:0 5px;
+  border-radius:var(--r-pill);
+  background:var(--panel-sunken);
+  color:var(--ink-2)
+}
+.tab.on .num {
+  background:var(--accent-solid);
+  color:#fff
+}
+.ae-tabs .sp {
+  flex:1
+}
+.ae-body {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column
+}
+
+  /* ==== Z3 Stream（左右分栏容器） ==== */
+
+.ct-split {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:row;
+  overflow:hidden
+}
+.conv {
+  flex:1 1 60%;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow:hidden
+}
+
+/* ---- 对话历史索引条（.conv 左缘）：常驻 25px 竖条（横向刻度） ----
+   · 25px 宽、高度撑满 ae-body（.conv 是 ae-body 里 flex:1 的那块）；
+   · **无边框、无特殊背景色**（常态透明，只有刻度本身）；
+   · 绝对定位（.conv 已是 position:relative）=> 不占布局宽度，不把气泡挤走；
+   · 条内 = 每条**用户发送**的消息一根横杠刻度（不是文字标签）：
+       默认 18px => hover 平滑渐变到 25px => 紧邻的上下两条 22px（就近层次感）；
+       当前所在的那条 = 深色加粗。
+   · 按钮本身是 25×14 的透明命中区（横杠只有 3px，太小点不中），
+     横杠由 ::before 画 —— 宽度 / 颜色 / 粗细的过渡全挂在伪元素上。
+   · 条内条目整列**竖向居中**（装不下时贴顶 + 条内自滚）。 */
+.conv-hist {
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:25px;
+  z-index:6;
+  overflow-y:auto;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;   /* 刻度在 25px 槽里水平居中 */
+  gap:2px
+}
+.conv-hist::-webkit-scrollbar {
+  width:0;
+  height:0;
+  display:none
+}
+.conv-hist-item {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  width:25px;          /* 命中区宽度 = 槽宽（视觉刻度在 ::before 上） */
+  height:14px;         /* 命中区高度：刻度只有 3px，太小点不中 */
+  padding:0;
+  margin:0;
+  border:0;
+  background:none;
+  cursor:pointer
+}
+.conv-hist-item::before {
+  content:'';
+  display:block;
+  width:18px;          /* 默认刻度宽度 */
+  height:3px;
+  border-radius:2px;
+  background:var(--ink-4);
+  transition:width .25s cubic-bezier(.2,.7,.2,1),
+             background-color .2s ease,
+             height .2s ease
+}
+/* 当前所在（视口顶部的用户提问）：深色 + 加粗 */
+.conv-hist-item.on::before {
+  height:5px;
+  background:var(--ink-1)
+}
+/* hover：平滑渐变到 25px（缓动曲线与全局一致） */
+.conv-hist-item:hover::before {
+  width:25px;
+  height:4px;
+  background:var(--ink-1)
+}
+/* 紧邻的上下两条：22px（就近也有反应 ⇒ 做层次感，不是只有自己动） */
+.conv-hist-item:hover + .conv-hist-item::before,
+.conv-hist-item:has(+ .conv-hist-item:hover)::before {
+  width:22px
+}
+/* 首尾 auto 外边距 => 条内刻度整列竖向居中（装不下时自动归 0 => 贴顶 + 可滚）。 */
+.conv-hist-item:first-child {
+  margin-top:auto
+}
+.conv-hist-item:last-child {
+  margin-bottom:auto
+}
+
+/* 点击索引条跳到某条消息时，落点闪一下（纯 outline：不动背景、不引起重排）。 */
+@keyframes convFlash {
+  0%, 60% { outline:2px solid var(--accent-line); outline-offset:3px }
+  100% { outline-color:transparent }
+}
+.msg.msg-flash {
+  animation:convFlash 1.6s ease
+}
+.scroll {
+  flex:1;
+  overflow-y:auto;
+  min-height:0
+}
+.scroll::-webkit-scrollbar {
+  width:10px
+}
+.scroll::-webkit-scrollbar-thumb {
+  background:var(--scroll);
+  border-radius:5px;
+  border:3px solid var(--panel);
+  background-clip:content-box
+}
+/* 消息列容器：最大宽 950px（与 Composer 的 .cbox 同宽，输入框和消息列对齐）。 */
+.wrap {
+  max-width:950px;
+  margin:0 auto;
+  padding:18px 22px 8px
+}
+/* ---- 虚拟消息列表（会话条数无上限 ⇒ 只挂视口附近的一段）----
+   .vlist 是定位容器（高度 = 全部消息的总高，给出正确的滚动条）；
+   .vlist-item 绝对定位 + transform 落到自己的偏移上。
+   🔴 .vlist-item 必须自己建立 BFC（绝对定位天然是）⇒ 里面 .msg 的 margin-bottom
+      会被算进 item 高度（offsetHeight）⇒ 偏移表与实际排版一致，不会越滚越偏。 */
+.vlist {
+  position:relative;
+  width:100%
+}
+.vlist-item {
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  will-change:transform
+}
+/* ---- Conv 滚动增强（v1.15.8：顶部翻页提示 + 到底按钮） ---- */
+.loadmore {
+  text-align:center;
+  padding:6px 0 10px;
+  font-size:11px;
+  color:var(--ink-3);
+  user-select:none
+}
+.jumpdown {
+  position:absolute;
+  right:18px;
+  bottom:16px;
+  z-index:5;
+  width:30px;
+  height:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line-strong);
+  border-radius:50%;
+  background:var(--panel);
+  color:var(--ink-1);
+  cursor:pointer;
+  box-shadow:var(--sh-2);
+  transition:background .15s ease, transform .15s ease;
+  &:hover {
+    background:var(--raised);
+    transform:translateY(1px)
+  }
+}
+}

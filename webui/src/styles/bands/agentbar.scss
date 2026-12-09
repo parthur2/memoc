@@ -1,0 +1,83 @@
+// bands/agentbar —— 对话页右上角的「Agent 工具栏」（主 Agent 红 + 子 Agent 蓝的方框）。
+// 方框形制与日志页 .lgb-bx 同源（15px 圆角方块、实心填充、发光边）；颜色走主题变量，两套主题自动跟随。
+// 「运行中」= .running ⇒ 画流动光带；**去掉 .running 光带自然消失**（无 JS 定时器 ⇒ 停下即静止）。
+
+@mixin agentbar {
+/* ---- 工具栏容器 ---- */
+.agbar {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  height:100%;
+  padding:0 4px 0 8px;
+  flex:none
+}
+.agbar-sep {
+  width:1px;
+  height:16px;
+  background:var(--line-strong);
+  flex:none
+}
+
+/* ---- 一个 Agent 方框 ---- */
+.agbx {
+  position:relative;
+  width:15px;
+  height:15px;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:3px;
+  transition:transform .12s ease
+}
+.agbx:hover {
+  transform:scale(1.2)
+}
+/* 主 Agent = 红色；子 Agent = 蓝色（与日志页 .lgb-bx.main / .lgb-bx.sub 同色）。 */
+.agbx.main {
+  --agbx-c:var(--danger-solid)
+}
+.agbx.sub {
+  --agbx-c:var(--accent-solid)
+}
+/* 选中态 = 填充高亮（用户 2026-10-31 拍板：不要灰色描边）。 */
+.agbx.sel {
+  background:color-mix(in srgb, var(--agbx-c) 34%, var(--panel))
+}
+.agbx.sel .agbx-fill {
+  fill:color-mix(in srgb, var(--agbx-c) 72%, var(--panel))
+}
+.agbx-svg {
+  overflow:visible;
+  display:block
+}
+/* 实心填充（与日志页同观感：色块 + 描边，不是空心框）。 */
+.agbx-fill {
+  fill:color-mix(in srgb, var(--agbx-c) 52%, var(--panel))
+}
+.agbx-line {
+  stroke:var(--agbx-c);
+  stroke-width:1.1;
+  fill:none
+}
+/* 流动光带（运行中）：沿框顺时针走的一小段高亮。 */
+.agbx-sweep {
+  stroke:var(--agbx-c);
+  opacity:.95
+}
+.agbx-no {
+  position:absolute;
+  right:-5px;
+  bottom:-6px;
+  font-size:8px;
+  line-height:1;
+  color:var(--agbx-c);
+  opacity:.95;
+  pointer-events:none
+}
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>子进程脚本测试台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: transparent; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    padding: 20px; overflow: auto; color: #1a1a2e; font-size: 14px;
+  }
+  .container { width: 100%; }
+  h1 { font-size: 20px; margin-bottom: 6px; font-weight: 600; }
+  .sub { color: #666; font-size: 13px; margin-bottom: 16px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 9px 20px; border: none; border-radius: 10px; cursor: pointer;
+    font-size: 14px; font-weight: 600; color: #fff; background: #cbd5e1;
+    transition: all .2s;
+  }
+  .tab.active { background: linear-gradient(135deg,#6366f1,#8b5cf6); box-shadow: 0 4px 14px rgba(99,102,241,.35); }
+  .tab .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .tab .dot.ok { background:#10b981; }
+  .tab .dot.na { background:#f59e0b; }
+
+  .card {
+    background: rgba(255,255,255,0.8); border-radius: 14px; padding: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1); margin-bottom: 14px;
+    backdrop-filter: blur(20px);
+  }
+  .card h2 { font-size: 14px; margin-bottom: 10px; color: #333; }
+
+  .cases { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .case {
+    padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(99,102,241,.3); background: rgba(99,102,241,.06);
+    font-size: 13px; color: #4338ca; transition: all .15s;
+  }
+  .case:hover { background: rgba(99,102,241,.16); }
+  .case .tag { font-size: 11px; color: #8b5cf6; margin-left: 6px; }
+  .case .tag.long { color: #f59e0b; }
+
+  .actions { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+  button.run {
+    padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; color: #fff; transition: opacity .2s;
+  }
+  button.run:hover { opacity: .9; }
+  .btn-go { background: linear-gradient(135deg,#10b981,#059669); }
+  .btn-all { background: linear-gradient(135deg,#6366f1,#8b5cf6); }
+  .btn-kill { background: linear-gradient(135deg,#ef4444,#dc2626); }
+  .btn-node { background: linear-gradient(135deg,#f59e0b,#d97706); }
+  .btn-persist { background: linear-gradient(135deg,#0ea5e9,#0284c7); }
+  .btn-stop { background: linear-gradient(135deg,#64748b,#475569); }
+
+  label { font-size: 12px; color: #666; margin-bottom: 4px; display: block; }
+  textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,.12);
+    border-radius: 8px; font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 13px; line-height: 1.5; outline: none; background: rgba(255,255,255,.7);
+    resize: vertical; min-height: 90px; white-space: pre;
+  }
+  textarea:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+
+  .out {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px;
+    line-height: 1.6; background: #0f172a; color: #e2e8f0;
+    padding: 12px 14px; border-radius: 8px; min-height: 90px;
+    max-height: 420px; overflow: auto;
+  }
+  .out .row { padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,.15); }
+  .out .pend { color: #94a3b8; font-size: 12px; }
+  .out .exit0 { color:#4ade80; } .out .exitn { color:#f87171; }
+  .out pre { white-space: pre-wrap; margin: 2px 0 8px 18px; color:#cbd5e1; }
+  .empty { color:#64748b; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>子进程脚本测试台</h1>
+    <div class="sub">异步并发执行：一个脚本一个后台线程 + 子进程，node / python / powershell 可同时多开（运行全部=并发窗口同时跑多个）</div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-node" onclick="switchLang('node')">Node.js</button>
+      <button class="tab" id="tab-python" onclick="switchLang('python')"><span class="dot ok" id="pydot"></span>Python</button>
+      <button class="tab" id="tab-powershell" onclick="switchLang('powershell')">PowerShell</button>
+    </div>
+
+    <div class="card">
+      <h2>测试用例</h2>
+      <div class="cases" id="cases"></div>
+      <div class="actions">
+        <button class="run btn-go" onclick="runCurrent()">运行当前脚本</button>
+        <button class="run btn-all" onclick="runAll()">并发运行全部用例</button>
+        <button class="run btn-persist" onclick="runAllPersist()">常驻并发执行全部</button>
+        <button class="run btn-node" onclick="runPersist()">长驻 Node 依次执行</button>
+        <button class="run btn-stop" onclick="stopAllPersist()">停止全部长驻</button>
+        <button class="run btn-kill" onclick="killAll()">统一终止子进程树</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>脚本代码（可直接编辑，运行当前文本）</label>
+      <textarea id="code"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>输出 / 退出码（按 reqId 关联，并发返回）</h2>
+      <div class="out" id="out"><span class="empty">尚未运行</span></div>
+    </div>
+  </div>
+
+<script>
+// ========== 测试用例：每种 ≥5，含短脚本与长脚本 ==========
+var TESTS = {
+  node: [
+    { name: "基础输出",   tag: "短", code: "console.log('Hello from Node.js');" },
+    { name: "数学运算",   tag: "短", code: "console.log('sum =', 1 + 2 + 3 * 4);" },
+    { name: "字符串处理", tag: "短", code: "console.log('hello world'.toUpperCase());" },
+    { name: "数组排序",   tag: "短", code: "const a = [5, 2, 8, 1]; a.sort(); console.log(a);" },
+    { name: "抛异常",     tag: "短", code: "throw new Error('node boom');" },
+    { name: "循环输出",   tag: "长", code: "for (let i = 1; i <= 10; i++) console.log('line', i);" },
+    { name: "斐波那契",   tag: "长", code: "let a = 0, b = 1;\nfor (let i = 0; i < 10; i++) { console.log(a); [a, b] = [b, a + b]; }" },
+    { name: "异步定时",   tag: "长", code: "setTimeout(() => console.log('after 500ms'), 500);\nsetTimeout(() => console.log('done'), 1000);" }
+  ],
+  python: [
+    { name: "基础输出",   tag: "短", code: "print(\"Hello from Python\")" },
+    { name: "数学运算",   tag: "短", code: "print(\"sum =\", 1 + 2 + 3 * 4)" },
+    { name: "列表排序",   tag: "短", code: "a = [5, 2, 8, 1]; a.sort(); print(a)" },
+    { name: "字符串处理", tag: "短", code: "print(\"hello world\".upper())" },
+    { name: "抛异常",     tag: "短", code: "raise ValueError(\"python boom\")" },
+    { name: "循环输出",   tag: "长", code: "for i in range(1, 11):\n    print(\"line\", i)" },
+    { name: "斐波那契",   tag: "长", code: "a, b = 0, 1\nfor _ in range(10):\n    print(a)\n    a, b = b, a + b" }
+  ],
+  powershell: [
+    { name: "基础输出",   tag: "短", code: "Write-Output \"Hello from PowerShell\"" },
+    { name: "数学运算",   tag: "短", code: "Write-Output (1 + 2 + 3 * 4)" },
+    { name: "数组排序",   tag: "短", code: "$a = @(5,2,8,1); Write-Output ($a | Sort-Object)" },
+    { name: "字符串处理", tag: "短", code: "$s = \"hello world\"; Write-Output $s.ToUpper()" },
+    { name: "抛异常",     tag: "短", code: "throw \"powershell boom\"" },
+    { name: "循环输出",   tag: "长", code: "for ($i=1; $i -le 10; $i++) { Write-Output \"line $i\" }" },
+    { name: "斐波那契",   tag: "长", code: "$a=0; $b=1\nfor($i=0; $i -lt 10; $i++){ Write-Output $a; $t=$a+$b; $a=$b; $b=$t }" }
+  ]
+};
+
+var LANG = "node";
+var seq = 0;
+var MAXC = 5;            // 并发窗口：同时最多执行 5 个
+var pend = {};           // reqId -> {div, status}
+window._pump = null;
+
+function callBridge(cmd, a, b, c) {
+  if (window.cppBridge) window.cppBridge(cmd, a, b, c);
+}
+function outEl() { return document.getElementById('out'); }
+
+function switchLang(lang) {
+  LANG = lang;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + lang).classList.add('active');
+  renderCases();
+}
+
+function renderCases() {
+  var c = document.getElementById('cases');
+  c.innerHTML = '';
+  TESTS[LANG].forEach(function (t) {
+    var b = document.createElement('button');
+    b.className = 'case';
+    b.innerHTML = t.name + '<span class="tag">' + t.tag + '</span>';
+    b.onclick = function () { document.getElementById('code').value = t.code; };
+    c.appendChild(b);
+  });
+}
+
+// ---- 执行核心：分配 reqId，异步发起（不等待返回）----
+function runCode(code) {
+  var rid = ++seq;
+  callBridge('exec', LANG, code, String(rid));
+  return rid;
+}
+
+function runCurrent() {
+  var rid = runCode(document.getElementById('code').value);
+  addRow(rid, '手动脚本', '', LANG);
+}
+
+// ---- 并发运行全部：窗口内同时跑 MAXC 个，完成一个补一个 ----
+function runAll() {
+  clearOutput();
+  var all = TESTS[LANG].slice();
+  var total = all.length;
+  function pump() {
+    var inflight = Object.keys(pend).length;
+    while (inflight < MAXC && all.length) {
+      var t = all.shift();
+      var rid = runCode(t.code);
+      addRow(rid, t.name, t.tag, LANG);
+      inflight++;
+    }
+    if (all.length === 0 && inflight === 0)
+      appendLine('--- 全部完成（共 ' + total + ' 个，并发窗口 ' + MAXC + '）---', true);
+  }
+  window._pump = pump;
+  pump();
+}
+
+function killAll() { callBridge('kill_all'); }
+
+// ---- 长驻模式：node/python/powershell 各一个常驻执行器，并发存在、各自依次执行自己分类的全部用例 ----
+var persist = { node: false, python: false, powershell: false };   // 每分类是否在跑长驻队列
+var pQueue = { node: [], python: [], powershell: [] };
+var pIdx   = { node: 0,  python: 0,  powershell: 0 };
+
+// 并发启动三个分类的长驻解释器，各自依次执行全部用例
+function runAllPersist() {
+  clearOutput();
+  appendLine('--- 并发启动 node / python / powershell 长驻，各自依次执行全部用例（进程保持）---', true);
+  callBridge('exec_start', 'node');
+  callBridge('exec_start', 'python');
+  callBridge('exec_start', 'powershell');
+}
+
+function runPersist() {
+  clearOutput();
+  appendLine('--- 启动长驻 node，依次执行全部 Node 用例（同一进程）---', true);
+  callBridge('exec_start', 'node');
+}
+
+function stopAllPersist() {
+  persist = { node: false, python: false, powershell: false };
+  callBridge('exec_stop', 'node');
+  callBridge('exec_stop', 'python');
+  callBridge('exec_stop', 'powershell');
+  appendLine('--- 全部长驻已停止 ---', true);
+}
+
+function startPersistQueue(lang) {
+  persist[lang] = true;
+  pQueue[lang] = TESTS[lang].slice();
+  pIdx[lang] = 0;
+  sendNextPersist(lang);
+}
+
+function sendNextPersist(lang) {
+  if (pIdx[lang] >= pQueue[lang].length) {
+    appendLine('--- [' + lang + '] 长驻全部完成（进程保持，可继续发）---', true);
+    return;
+  }
+  var t = pQueue[lang][pIdx[lang]++];
+  var rid = ++seq;
+  addRow(rid, t.name, t.tag, lang);
+  callBridge('exec_send', lang, t.code, String(rid));
+}
+
+function clearOutput() {
+  pend = {};
+  outEl().innerHTML = '<span class="empty">并发执行中...</span>';
+}
+
+function appendLine(s, isHead) {
+  var o = outEl();
+  var blank = o.querySelector('.empty'); if (blank) blank.remove();
+  o.appendChild(document.createTextNode(s + '\n'));
+  o.scrollTop = o.scrollHeight;
+}
+
+function addRow(rid, name, tag, lang) {
+  var o = outEl();
+  var blank = o.querySelector('.empty'); if (blank) blank.remove();
+  var div = document.createElement('div');
+  div.className = 'row';
+  var st = document.createElement('span');
+  st.className = 'pend'; st.textContent = '…运行中';
+  var lname = { node: 'Node', python: 'Python', powershell: 'PowerShell' }[lang] || lang;
+  div.appendChild(document.createTextNode('[' + lname + '] #' + rid + '  ' + name + (tag ? ' [' + tag + '] ' : ' ')));
+  div.appendChild(st);
+  o.appendChild(div);
+  pend[rid] = { div: div, status: st };
+  o.scrollTop = o.scrollHeight;
+}
+
+function finishRow(rid, res) {
+  var rec = pend[rid];
+  if (!rec) return;
+  var st = rec.status;
+  st.className = (res.exitCode === 0) ? 'exit0' : 'exitn';
+  st.textContent = '退出码 ' + res.exitCode;
+  var pre = document.createElement('pre');
+  pre.textContent = res.output || '(无输出)';
+  rec.div.appendChild(pre);
+  delete pend[rid];
+  if (window._pump) window._pump();
+}
+
+window.onCppResult = function (res) {
+  if (res && res.started) return;            // 异步任务已提交（占位），等真正的完成响应
+  if (res && res.proc) {                     // 长驻模式的过程输出
+    appendLine(res.text, true);
+    return;
+  }
+  if (res && typeof res === 'object' && 'reqId' in res) {
+    finishRow(res.reqId, res);
+    var lg = res.lang || LANG;               // 结果归属哪个分类，就推进哪个队列
+    if (persist[lg]) setTimeout(function () { sendNextPersist(lg); }, 30);
+    return;
+  }
+  if (res && typeof res === 'object' && 'output' in res) {
+    var o = outEl(); var b = o.querySelector('.empty'); if (b) b.remove();
+    o.appendChild(document.createTextNode((res.output || '') + '\n退出码 ' + res.exitCode + '\n'));
+    return;
+  }
+  if (res && res.ok) {
+    // exec_start 的"已启动"响应：对应分类启动长驻队列；停止/失败响应则仅提示
+    if (res.lang && /长驻/.test(res.msg || '') && !/停止/.test(res.msg || ''))
+      startPersistQueue(res.lang);
+    else
+      appendLine('> ' + (res.msg || 'ok'));
+    return;
+  }
+  appendLine('> ' + JSON.stringify(res));
+};
+
+switchLang('node');
+</script>
+</body>
+</html>

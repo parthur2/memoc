@@ -1,0 +1,753 @@
+// bands/shell_c —— Z5 Composer。
+// 从 zone-bands.scss 拆出（单文件 30KB 红线）：规则逐行原样搬，包在 mixin 里。
+// mixin 的作用 = 保住「被 include 进 .z-shell」时的嵌套语义（& 指向 .z-shell）。
+
+@mixin shell_c {
+/* ---- Z5 Composer ---- */
+.comp {
+  padding:8px 20px 14px;
+  flex-shrink:0
+}
+.cbox {
+  position:relative;   // .cbox.drag::after 的定位基准（拖入提示要盖住整盒又不挤动布局）
+  max-width:950px;      // 与消息列 .wrap 同宽（950px）⇒ 输入框与消息列左右对齐
+  margin:0 auto;
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-lg);
+  background:var(--panel);
+  padding:11px 12px 9px;
+  box-shadow:var(--sh-2);
+  transition:.15s
+}
+.cbox:focus-within {
+  border-color:var(--accent-line);
+  box-shadow:0 0 0 3px var(--accent-soft),var(--sh-2)
+}
+// 拖文件悬停态：与 :focus-within 同一套高亮（边框 + 光环），让用户看出「松手就收」。
+.cbox.drag {
+  border-color:var(--accent-line);
+  box-shadow:0 0 0 3px var(--accent-soft),var(--sh-2)
+}
+// 提示层：absolute + pointer-events:none —— 不占文档流（不抖动布局），也不挡 drop。
+.cbox.drag::after {
+  content:'松开添加附件';
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--r-lg);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-family:var(--ui);
+  font-size:12px;
+  pointer-events:none
+}
+.cin {
+  width:100%;
+  border:none;
+  outline:none;
+  resize:none;
+  font-family:var(--ui);
+  font-size:13.5px;
+  line-height:1.6;
+  color:var(--ink-1);
+  background:transparent;
+  height:44px
+}
+.cin::placeholder {
+  color:var(--ink-3)
+}
+// ---- 已选附件行（textarea 与 cbar 之间；空列表时整行不渲染）----
+.catt {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:6px
+}
+// 与 .chip 同族的描边 chip，但矮一号（21px vs 25px）：附件是「状态」不是「操作」，
+// 且一行要放得下多个；颜色全走变量，不硬编码。
+.catt-item {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  height:21px;
+  max-width:100%;
+  padding:0 4px 0 8px;
+  border:1px solid var(--line);
+  border-radius:var(--r-xs);
+  background:var(--panel);
+  color:var(--ink-2);
+  font-family:var(--ui);
+  font-size:11px
+}
+.catt-nm {
+  min-width:0;
+  max-width:200px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+// 草稿恢复出来、但当时没记绝对路径的附件（拖入的 File 在 CEF 下没有 .path）：
+// 内容已无从恢复，只能提醒用户重选 —— 虚线描边 + 降饱和，和「可用附件」一眼分得开。
+.catt-item.stale {
+  border-style:dashed;
+  opacity:.65;
+}
+// 粘贴板 tab（图片n / 文本n）：和附件同族，但左边框加粗一点 —— 一眼分得开「粘进来的」与「选进来的」。
+.catt-item.cpaste {
+  border-left-width:3px;
+}
+.catt-x {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:14px;
+  height:14px;
+  padding:0;
+  border:none;
+  border-radius:var(--r-xs);
+  background:transparent;
+  color:var(--ink-3);
+  cursor:pointer
+}
+.catt-x:hover {
+  background:var(--hover);
+  color:var(--ink-1)
+}
+.catt-x:disabled {
+  opacity:.5;
+  cursor:default
+}
+/* ---- 会话级用户消息队列（待发项；挂在 composer 上方、输入框之上）----
+   面板与输入框同宽（.cbox 的 950px）⇒ 左右对齐；队列为空时组件不渲染（不占位）。 */
+.mqueue {
+  max-width:950px;
+  margin:0 auto 6px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:6px 8px;
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  background:var(--panel);
+  box-shadow:var(--sh-1)
+}
+.mqueue-h {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--ink-3);
+  font-size:10.5px
+}
+.mqueue-ht {
+  font-weight:600;
+  color:var(--ink-2)
+}
+.mqueue-hint {
+  margin-left:auto;
+  opacity:.75
+}
+.mqueue-item {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0
+}
+.mqueue-no {
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:16px;
+  height:16px;
+  border-radius:var(--r-xs);
+  background:var(--hover);
+  color:var(--ink-3);
+  font-family:var(--mono);
+  font-size:10px
+}
+.mqueue-t {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--ink-1);
+  font-size:12px
+}
+.mqueue-badge {
+  flex-shrink:0;
+  padding:1px 6px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--accent-line);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:10px;
+  white-space:nowrap
+}
+.mqueue-badge.edit {
+  border-color:var(--line-strong);
+  background:var(--hover);
+  color:var(--ink-2)
+}
+.mqueue-ops {
+  flex-shrink:0;
+  display:flex;
+  gap:4px
+}
+.mq-op {
+  height:21px;
+  padding:0 7px;
+  border:1px solid var(--line);
+  border-radius:var(--r-xs);
+  background:transparent;
+  color:var(--ink-2);
+  font-family:var(--ui);
+  font-size:10.5px;
+  cursor:pointer;
+  white-space:nowrap
+}
+.mq-op:hover {
+  border-color:var(--accent-line);
+  background:var(--accent-soft);
+  color:var(--accent-ink)
+}
+.mq-op.danger:hover {
+  border-color:var(--danger-line);
+  background:var(--danger-soft);
+  color:var(--danger)
+}
+/* ---- 正在编辑队列项的提示（输入框正上方；发送会**覆盖**那一项）---- */
+.cedit {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+  padding:3px 7px;
+  border-left:2px solid var(--accent-line);
+  border-radius:var(--r-xs);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:11px
+}
+.cedit-x {
+  margin-left:auto;
+  border:none;
+  background:transparent;
+  color:inherit;
+  font-family:var(--ui);
+  font-size:10.5px;
+  text-decoration:underline;
+  cursor:pointer
+}
+/* ---- 正在中断…的提示（后端取消是协作式的 ⇒ 要等当前那次模型往返收尾）---- */
+.cstop {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+  padding:3px 7px;
+  border-left:2px solid var(--warn);
+  border-radius:var(--r-xs);
+  background:var(--warn-soft);
+  color:var(--warn-ink);
+  font-size:11px
+}
+.cbar {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:7px
+}
+.chip {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  height:25px;
+  padding:0 9px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--ink-2);
+  font-size:11.5px;
+  cursor:pointer;
+  transition:.13s;
+  font-family:var(--ui)
+}
+.chip:hover {
+  border-color:var(--accent-line);
+  color:var(--accent-ink);
+  background:var(--accent-soft)
+}
+.chip.pri {
+  border-color:var(--accent-line);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-weight:500
+}
+.chip.ico {
+  // v1.13.8 窄区图标模式（会话区域 < 500px，见 Composer.jsx::NARROW_W）：只留图标 ⇒ 方形成
+  // 按钮（等宽等高、居中），不再让文字撑宽度。已选内容退到 title / aria-label（无障碍仍可读）。
+  padding:0;
+  width:25px;
+  height:25px;
+  justify-content:center;
+  gap:0;
+  color:var(--ink-3)
+}
+// ---- Z5 Composer 的模型下拉（D45）----
+// 菜单朝上弹：Composer 在窗口底部，朝下会被裁掉。
+.chip-wrap {
+  position:relative;
+  display:flex
+}
+.chip-cx {
+  color:var(--ink-3);
+  transition:transform .15s
+}
+.chip-cx.open {
+  transform:rotate(180deg)
+}
+.chip-menu {
+  position:absolute;
+  left:0;
+  bottom:calc(100% + 5px);
+  z-index:30;
+  min-width:190px;
+  max-width:320px;
+  max-height:260px;
+  overflow-y:auto;
+  background:var(--raised);
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-md);
+  box-shadow:var(--sh-3);
+  padding:4px;
+  display:flex;
+  flex-direction:column;
+  gap:2px
+}
+.chip-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  padding:6px 8px;
+  border:none;
+  background:transparent;
+  border-radius:var(--r-xs);
+  cursor:pointer;
+  color:var(--ink-1);
+  font-size:11.5px;
+  font-family:var(--ui);
+  text-align:left
+}
+.chip-item:hover {
+  background:var(--hover)
+}
+.chip-item.on {
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-weight:600
+}
+// 下拉菜单底行「模型配置」前的分隔线（菜单是 flex 纵排，1px 行即可）。
+.chip-sep {
+  flex-shrink:0;
+  height:1px;
+  margin:3px 2px;
+  background:var(--line)
+}
+.chip-item-nm {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.cbar .sp {
+  flex:1
+}
+.send {
+  width:31px;
+  height:31px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-sm);
+  background:transparent;
+  color:var(--ink-2);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:.15s
+}
+.send:hover {
+  background:var(--hover);
+  border-color:var(--ink-4);
+  color:var(--ink-1)
+}
+/* 中断本轮：与发送钮并排（发送钮恒在它右侧）⇒ 用危险色区分，别点错。 */
+.send.stop {
+  color:var(--danger);
+  border-color:var(--danger-line)
+}
+.send.stop:hover {
+  background:var(--danger-soft);
+  border-color:var(--danger);
+  color:var(--danger)
+}
+
+  /* ==== Z6 KeyHint 状态栏 ==== */
+
+.sbar {
+  height:var(--status-h);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 12px;
+  background:var(--panel);
+  border-top:1px solid var(--line);
+  color:var(--ink-3);
+  font-size:11px;
+  user-select:none
+}
+.sbar .sp {
+  flex:1
+}
+.sbar .vdiv {
+  height:11px
+}
+.sbar kbd {
+  font-family:var(--mono);
+  font-size:10px;
+  padding:1px 5px;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:var(--raised);
+  color:var(--ink-3)
+}
+.sbar .ready {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:var(--ok);
+  font-weight:500
+}
+.sbar .ready i {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--ok);
+  box-shadow:0 0 0 2.5px var(--ok-soft)
+}
+.sbar code {
+  font-family:var(--mono);
+  font-size:10.5px;
+  background:transparent;
+  color:var(--ink-3);
+  padding:0
+}
+
+  /* ==== Z7 IconTrack 图标轨道 ==== */
+
+.rail {
+  width:var(--z7-w);
+  flex-shrink:0;
+  background:var(--panel-alt);
+  border-left:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:8px 0;
+  gap:3px;
+  overflow:hidden
+}
+.rb {
+  // 🔴 轨道收窄到 45px 后按钮同步收窄（38 → 34）：左右各留 5px，图标左右居中，
+  //    hover 背景不会贴到轨道边。高度也收到 34 ⇒ 保持正方块。
+  width:34px;
+  height:34px;
+  border:none;
+  background:transparent;
+  color:var(--ink-2);
+  border-radius:var(--r-md);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  transition:.13s
+}
+.rb:hover {
+  background:var(--hover-2);
+  color:var(--ink-1)
+}
+.rb.on {
+  background:var(--accent-soft);
+  color:var(--accent-ink)
+}
+.rb.on::before {
+  content:'';
+  position:absolute;
+  /* 左侧高亮条：-5px = 按钮左边缘再往左 5px，正好贴在轨道左内边缘（按钮宽 34 / 轨道内容区 44 ⇒ 左边距 5px）。 */
+  left:-5px;
+  top:9px;
+  bottom:9px;
+  width:2.5px;
+  border-radius:0 2px 2px 0;
+  background:var(--accent)
+}
+.rail .sp {
+  flex:1
+}
+.rsep {
+  width:24px;
+  height:1px;
+  background:var(--line);
+  margin:6px 0
+}
+.badge {
+  position:absolute;
+  top:2px;
+  right:2px;
+  min-width:14px;
+  height:13px;
+  padding:0 3px;
+  border-radius:7px;
+  background:var(--accent-solid);
+  color:#fff;
+  font-size:9px;
+  font-weight:700;
+  line-height:13px;
+  text-align:center;
+  border:1.5px solid var(--panel-alt)
+}
+.badge.warn {
+  background:var(--warn)
+}
+
+  /* ==== 消息 / 工具卡（memochat 的 .msg + toolcard 的 .tc） ==== */
+
+.msg {
+  display:flex;
+  gap:12px;
+  margin-bottom:20px
+}
+.mav {
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:11px;
+  font-weight:700
+}
+.mav.u {
+  background:var(--avatar-u)
+}
+.mav.a {
+  background:var(--brand-grad)
+}
+.mb {
+  flex:1;
+  min-width:0
+}
+.mw {
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--ink-2);
+  margin-bottom:6px;
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+.mw .t {
+  font-weight:400;
+  color:var(--ink-3);
+  font-size:10.5px;
+  font-family:var(--mono)
+}
+
+/* 执行轮段落（对话区「每个 round 一个段落」）：左侧细线分轮 + 轮号徽标 */
+.rblk {
+  margin:0 0 10px;
+  padding:0 0 0 10px;
+}
+.rblk:last-child {
+  margin-bottom:0
+}
+.rblk-h {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 6px
+}
+.rblk-no {
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:16px;
+  color:var(--ink-3);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:0 5px
+}
+/* 轮次徽标 + 本轮上下文占用 chip（鼠标移上去出明细表；口径见 round_usage.md） */
+.rblk-ctx-wrap {
+  display:inline-flex;
+  align-items:center;
+  gap:6px
+}
+.rblk-ctx {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:16px;
+  color:var(--ink-3);
+  cursor:default;
+  white-space:nowrap
+}
+.rblk-ctx-bar {
+  display:inline-block;
+  width:34px;
+  height:3px;
+  border-radius:2px;
+  background:var(--panel-sunken);
+  overflow:hidden
+}
+.rblk-ctx-bar i {
+  display:block;
+  height:100%;
+  background:var(--accent-solid);
+  border-radius:2px
+}
+/* 悬浮明细表：fixed 定位 —— .scroll 是 overflow-y:auto，绝对定位会被滚动容器裁掉。 */
+.ctx-pop {
+  position:fixed;
+  z-index:80;
+  width:320px;
+  max-height:min(76vh,440px);
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  padding:9px 10px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-md);
+  background:var(--raised);
+  box-shadow:var(--sh-3);
+  font-size:11.5px;
+  color:var(--ink-1);
+  cursor:default
+}
+.ctx-pop-h {
+  font-size:12px;
+  font-weight:600;
+  margin-bottom:4px
+}
+.ctx-pop-g {
+  display:flex;
+  flex-direction:column;
+  margin-top:4px
+}
+.ctx-pop-gt {
+  font-size:10px;
+  color:var(--ink-4);
+  margin-bottom:1px
+}
+.ctx-pop-r {
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  line-height:1.42
+}
+.ctx-pop-l {
+  color:var(--ink-2);
+  flex:0 1 auto;
+  min-width:62px;
+  max-width:196px;
+  overflow-wrap:anywhere
+}
+.ctx-pop-s {
+  color:var(--ink-4);
+  font-family:var(--mono);
+  font-size:9.5px;
+  margin-left:4px;
+  overflow-wrap:anywhere
+}
+.ctx-pop-v {
+  font-family:var(--mono);
+  margin-left:auto;
+  color:var(--ink-1);
+  flex:0 0 auto;
+  white-space:nowrap
+}
+.ctx-pop-p {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--accent-ink);
+  min-width:46px;
+  text-align:right;
+  flex:0 0 auto;
+  white-space:nowrap
+}
+.ctx-pop-f {
+  margin-top:6px;
+  padding-top:4px;
+  border-top:1px solid var(--line-soft);
+  color:var(--ink-4);
+  font-size:10px;
+  line-height:1.5
+}
+/* ---- 轮内「插入」块（队列里的插入项并入本轮上下文的文本）----
+   与普通用户气泡一眼分得开：左侧竖线 + 「插入」标签 + 缩进 + 弱化底色。 */
+.rins {
+  display:flex;
+  gap:8px;
+  margin:0 0 8px;
+  padding:6px 9px;
+  border-left:2px solid var(--accent-line);
+  border-radius:0 var(--r-xs) var(--r-xs) 0;
+  background:var(--hover)
+}
+.rins-tag {
+  flex-shrink:0;
+  align-self:flex-start;
+  padding:1px 6px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--accent-line);
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:10px;
+  white-space:nowrap
+}
+.rins-b {
+  flex:1;
+  min-width:0
+}
+
+/* ---- 长会话按轮折叠：更早的轮次折叠成占位（点击才渲染 ⇒ DOM 规模与会话长度解耦） ---- */
+.rblk-more {
+  display:block;
+  margin:0 0 8px;
+  padding:2px 0;
+  border:none;
+  background:transparent;
+  font-family:var(--ui);
+  font-size:11px;
+  color:var(--ink-3);
+  cursor:pointer;
+  text-align:left
+}
+.rblk-more:hover {
+  color:var(--ink-1);
+  background:var(--hover)
+}
+.rblk-more:focus-visible {
+  outline:1px solid var(--accent-line);
+  outline-offset:1px
+}
+}

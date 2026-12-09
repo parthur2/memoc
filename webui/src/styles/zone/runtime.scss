@@ -1,0 +1,111 @@
+// zone/runtime —— 「语言与版本」浮层（Runtime Manager）样式。
+// 颜色全部走 zone token（--panel / --line / --ink-* / --accent-* / --hover / --mono …），本文件不出现 #rrggbb。
+// 类名统一加 rt- 前缀，避免与全局同名类冲突。
+
+// 作用域分段控件（全局 / 本项目）
+.rt-seg { display: inline-flex; gap: 2px; padding: 2px; margin-top: 8px; background: var(--panel-sunken); border-radius: var(--r-sm); }
+.rt-seg-btn {
+  border: none; background: transparent; padding: 4px 11px; border-radius: 6px;
+  font-family: var(--ui); font-size: 11.5px; color: var(--ink-3); cursor: pointer; transition: .13s;
+}
+.rt-seg-btn.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.rt-seg-btn:disabled { opacity: .4; cursor: default; }
+
+// 语言页签条（横向）：一门语言一个页签
+.rt-tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
+.rt-tab {
+  flex: 0 0 auto; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--panel); color: var(--ink-3); font-family: var(--ui); font-size: 12px; cursor: pointer;
+}
+.rt-tab:hover { background: var(--hover); color: var(--ink-1); }
+.rt-tab.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; }
+
+// 系统环境行：标签 / 版本 / 路径 / 动作
+.rt-sys { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line-soft); font-size: 12px; color: var(--ink-2); }
+.rt-sys-lb { flex: 0 0 auto; font-size: 11.5px; color: var(--ink-3); }
+.rt-sys-ver { flex: 0 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-1); }
+.rt-sys-path { flex: 1; min-width: 0; font-family: var(--mono); font-size: 11px; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-sys-none { flex: 1; font-size: 11.5px; color: var(--ink-4); }
+.rt-sys .rt-btn { flex: 0 0 auto; }
+
+// 语言块（组头 + 两张卡）
+.rt-lang { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.rt-lang-h { display: flex; align-items: center; gap: 9px; padding: 9px 12px; background: var(--panel-sunken); border: 1px solid var(--line); border-radius: var(--r-md); flex: 0 0 auto; }
+.rt-lang-name { font-weight: 600; font-size: 12.5px; color: var(--ink-1); }
+.rt-lang-cur { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+.rt-lang-cur b { color: var(--accent-ink); font-family: var(--mono); font-weight: 600; }
+
+// 两张卡：上面「已安装」（滚动区固定 200px），下面「可安装」（占满剩余）
+// 🔴 用显式类名区分两张卡：:first-of-type 匹配的是同级的第一个 div（.rt-lang-h），
+//    写在 .rt-card 上永远匹配不到已安装卡 ⇒ 它被 flex 压成 0 高度 ⇒ 列表被隐藏。
+.rt-card { display: flex; flex-direction: column; min-height: 0; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.rt-card.installed { flex: 0 0 auto; }
+.rt-card.avail { flex: 1 1 auto; }
+.rt-card-h { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel-sunken); border-bottom: 1px solid var(--line-soft); flex: 0 0 auto; }
+.rt-card-t { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.rt-card-n { font-size: 10.5px; color: var(--ink-4); font-family: var(--mono); }
+.rt-card-b { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 3px 0; }
+// 已安装卡的滚动区：固定 200px（内容少也不塌，内容多就自己滚）
+.rt-card.installed .rt-card-b { flex: 0 0 auto; height: 200px; }
+
+// 版本行：状态点 / 版本号 / 标签 / 体积或路径 / 动作
+.rt-row {
+  display: grid; grid-template-columns: 16px 88px 118px 1fr 96px; align-items: center;
+  gap: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-2);
+}
+.rt-row:hover { background: var(--hover); }
+.rt-dot { width: 7px; height: 7px; border-radius: 50%; background: transparent; }
+.rt-row.cur .rt-dot { background: var(--accent); }
+.rt-ver { font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-row.cur .rt-ver { color: var(--ink-1); }
+.rt-tagcell { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.rt-size { font-size: 11px; color: var(--ink-4); text-align: right; font-variant-numeric: tabular-nums; }
+.rt-path { font-family: var(--mono); font-size: 10.5px; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.rt-cur { font-size: 11px; color: var(--accent-ink); padding-right: 2px; }
+.rt-env-id { font-family: var(--mono); font-size: 10.5px; color: var(--ok); }
+
+// 来源标签（本地 / memoc 内置）与家族标签（C++ 编译器家族）
+.rt-tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.rt-tag.local { color: var(--warn); background: var(--warn-soft); border: 1px solid var(--danger-line); }
+.rt-tag.builtin { color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.rt-flav { font-size: 10px; padding: 1px 5px; border-radius: 4px; color: var(--ink-3); background: var(--hover-2); border: 1px solid var(--line); white-space: nowrap; }
+
+// 行内动作按钮（启用 / 删除 / 安装）
+.rt-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--panel);
+  color: var(--ink-2); font-family: var(--ui); font-size: 11.5px; cursor: pointer; white-space: nowrap;
+}
+.rt-btn:hover:not(:disabled) { background: var(--hover-2); color: var(--ink-1); }
+.rt-btn:disabled { opacity: .45; cursor: default; }
+.rt-btn.pri { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.rt-btn.ghost { border-color: transparent; background: transparent; }
+.rt-btn.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+
+// 可添加语言列表
+.rt-adds { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.rt-add {
+  padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--panel);
+  color: var(--ink-2); font-family: var(--ui); font-size: 11.5px; cursor: pointer;
+}
+.rt-add:hover:not(:disabled) { background: var(--hover-2); color: var(--ink-1); }
+.rt-add:disabled { opacity: .45; cursor: default; }
+
+// 底部动作条
+.rt-foot { display: flex; align-items: center; gap: 8px; width: 100%; }
+.rt-foot .sp { flex: 1; }
+
+// 空态 / 错误条（空态在固定高度的滚动区里垂直居中）
+.rt-empty { text-align: center; color: var(--ink-3); font-size: 12px; padding: 22px 0; min-height: 100%; display: flex; align-items: center; justify-content: center; }
+.rt-err { margin-bottom: 10px; padding: 6px 9px; border-radius: var(--r-sm); background: var(--danger-soft); color: var(--danger); font-size: 11.5px; }
+
+// 浮层主体：页签 + 语言块（撑满剩余高度，让两张卡各自滚动）
+.rt-body { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+
+// 浮层 body 改成 flex 容器（默认 Modal 的 body 不是 flex ⇒ 高度约束传不下去）
+.z-modal-body-flex { display: flex; flex-direction: column; overflow: hidden; }
+
+// 转圈（刷新 / 安装中）
+.rt-spin { animation: rt-rot .7s linear infinite; }
+@keyframes rt-rot { to { transform: rotate(360deg); } }

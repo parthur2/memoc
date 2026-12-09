@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// ===== SCSS 变量（可被 theme 使用 / 统一管理） =====
+$primary: #6366f1;
+$panel: rgba(15, 23, 42, 0.6);
+$radius: 12px;
+
+// ===== base =====
+@layer base {
+  html, body, #root { height: 100%; }
+  body { margin: 0; background: transparent; } // CEF 毛玻璃背景，页面透明透出亚克力
+  * { box-sizing: border-box; }
+}
+
+// ===== 应用外壳：整体毛玻璃面板 =====
+@layer components {
+  .app-shell {
+    @apply flex h-full text-slate-200;
+    background: $panel;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  // 侧边导航按钮
+  .btn-nav {
+    @apply flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-left transition-colors;
+  }
+  .btn-nav.active   { @apply bg-indigo-500/90 text-white shadow-lg shadow-indigo-500/30; }
+  .btn-nav.inactive { @apply text-slate-300 hover:bg-white/10; }
+
+  // 聊天消息
+  .msg         { @apply flex flex-col; }
+  .msg.user    { @apply items-end; }
+  .msg.assistant{ @apply items-start; }
+  .msg-meta    { @apply text-[11px] text-slate-400 mb-1; }
+
+  .msg-bubble {
+    @apply rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm max-w-[78%] whitespace-pre-wrap;
+  }
+  .msg.user .msg-bubble     { @apply bg-indigo-500 text-white ml-auto rounded-br-sm; }
+  .msg.assistant .msg-bubble{ @apply bg-white/10 text-slate-100 rounded-bl-sm backdrop-blur; }
+
+  .typing { @apply italic text-slate-300; }
+
+  // 代码块（聊天内嵌输出）
+  .msg-bubble pre {
+    @apply bg-black/40 text-emerald-200 rounded-lg p-3 my-1 text-xs overflow-x-auto font-mono;
+  }
+}
