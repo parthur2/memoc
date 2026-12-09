@@ -212,4 +212,12 @@ C++20 / CEF(Chromium 154) / React 18 / Vite 6 / TailwindCSS / SCSS / SQLite / We
 
 ## 许可
 
-本仓库暂未附带开源许可证文件，默认保留所有权利。用于商业场景或二次开发前，请先联系作者取得授权。
+本项目自有代码按 **[Apache License 2.0](LICENSE)** 授权 —— **免费、可商用**：可自由使用、
+修改、再分发，也可以集成进闭源产品。Apache-2.0 只要求保留版权与许可声明、标注改动，
+没有 copyleft 传染，也没有商业使用限制。
+
+- 许可全文：[`LICENSE`](LICENSE)（Apache-2.0 官方原文）
+- 第三方归属：[`NOTICE`](NOTICE)
+- 边界：本仓自有代码（`src/`、`webui/src/`、`external/`）适用 Apache-2.0；
+  CEF、ONNX Runtime、PP-OCRv3 OCR 模型、crates.io / npm 依赖等第三方组件**各自适用其原许可**
+  （构建期下载与包管理器安装的组件不入库，清单见 `NOTICE`）

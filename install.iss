@@ -86,6 +86,9 @@ Source: "{#BuildDir}\ocr_profiles\*"; DestDir: "{app}\ocr_profiles"; Flags: igno
 ;   「语言与版本」页把这里的版本标为「内置」（口径见 src\.memoc\runtime_catalog.yaml 的 builtin_seed）。
 ;   源清单 = scripts\runtime_seeds.json，部署实现 = scripts\build_deploy.ps1 §5.0d。
 Source: "{#BuildDir}\runtime\*"; DestDir: "{app}\runtime"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 许可与第三方归属（Apache-2.0 第 4(a) 条：再分发须附许可副本）
+Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 ; 运行配置：取**入库真源**，不取交付目录（交付目录的 .memoc 已被运行期写入，含明文 API Key）
 ;   agent\*.yaml：Agent 定义（新增 agent 只需往 src\.memoc\agent 放 yaml，不用改本脚本）
 Source: "src\.memoc\runtime_catalog.yaml"; DestDir: "{app}\.memoc"; Flags: ignoreversion
