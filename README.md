@@ -13,7 +13,7 @@ memoc 不是聊天窗口的简单封装，而是一套把**推理、工具、进
 - **对话与协同** —— 多项目多会话工作台，流式思考与工具调用实时渲染，会话级消息队列，子 Agent 串行 / 并行派发与回收
 - **工具与执行** —— 文件读写改删移、项目内容检索、联网搜索与网页抓取、命令执行与子进程托管、MCP 外部工具按会话注入
 - **治理与可观测** —— 逐轮上下文 / 思考 / 正文 / 工具调用全部落库，日志页按「消息 → 轮次 → 明细」三级结构重建，token 用量与上下文占用可追溯
-- **桌面自动化** —— 截屏取证、屏幕 OCR、键鼠操作、窗口管理、UI 元素树读取、浏览器自动化、进程与剪贴板
+- **桌面自动化** —— 截屏取证、屏幕 OCR、键鼠操作、窗口管理、UI 元素树读取、浏览器自动化、进程与剪贴板（引擎已独立成库：[computeruse](https://github.com/parthur2/computeruse)）
 - **运行时治理** —— 多语言多版本并存与切换、上下文压缩与压缩测试台、模型与端点管理、错误分级与重试策略
 
 ---
@@ -56,7 +56,7 @@ src/
   .memoc/      随包部署的运行时资源（角色 YAML / 运行时目录）
 webui/         前端工程（Vite）
 cmake/         CMake 构建段（按职责拆分）
-external/      第三方源码（ripgrep → 内容检索引擎）
+external/      第三方源码（ripgrep → 内容检索引擎；computeruse → 桌面自动化引擎）
 scripts/       构建 / 部署 / 校验脚本
 ```
 
@@ -197,6 +197,16 @@ set PROC_SOFTWARE_RENDER=1
 ## 技术栈
 
 C++20 / CEF(Chromium 154) / React 18 / Vite 6 / TailwindCSS / SCSS / SQLite / WebSocket / MCP / Rust / CMake / Inno Setup
+
+---
+
+## 相关仓库
+
+| 仓库 | 说明 |
+|---|---|
+| [parthur2/computeruse](https://github.com/parthur2/computeruse) | 桌面自动化引擎，独立 Rust crate（crate 名 `cu`，可执行文件 `memoc_cu`）。截屏 / OCR / 键鼠 / 窗口管理 / UI 元素树 / 浏览器自动化 / 隐藏桌面 / 沙箱档，共 **122** 个动作；既能当独立进程跑（NDJSON over stdio，宿主逐条下发请求），也能当 lib 被别的 Rust 项目依赖。本仓的桌面自动化能力由它提供；OCR 引擎与模型的下载指向（不入库）见该仓的 `assets/onnxruntime/` |
+
+> 本仓 `external/computeruse` 与该仓同源：本仓那份带随包部署与胶水层，公开仓只发纯 Rust crate。
 
 ---
 
